@@ -7,6 +7,9 @@ const variants = {
     "border border-navy/30 bg-transparent text-navy hover:border-copper hover:bg-copper/10",
   ghost:
     "text-navy underline decoration-copper decoration-2 underline-offset-4 hover:decoration-navy",
+  ivory: "bg-ivory text-navy hover:bg-stone",
+  outlineLight:
+    "border border-ivory/40 bg-transparent text-ivory hover:border-ivory hover:bg-ivory/10",
 };
 
 const sizes = {

@@ -92,24 +92,29 @@ export default function SiteFooter({ items = [], settings = {} }) {
       </Container>
 
       <div className="border-t border-ivory/15">
-        <Container className="flex flex-col items-start justify-between gap-3 py-6 text-sm text-ivory/60 sm:flex-row sm:items-center">
+        <Container className="py-6 text-sm text-ivory/60">
+          <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
           <p>
             <Suspense fallback={<span>© Pathway. All rights reserved.</span>}>
               <CopyrightYear />
             </Suspense>
           </p>
-          <ul className="flex items-center gap-6">
-            <li>
-              <Link href="/privacy" className="underline-offset-4 transition-colors hover:text-ivory hover:underline hover:decoration-copper">
-                Privacy
-              </Link>
-            </li>
-            <li>
-              <Link href="/terms" className="underline-offset-4 transition-colors hover:text-ivory hover:underline hover:decoration-copper">
-                Terms
-              </Link>
-            </li>
-          </ul>
+            <ul className="flex items-center gap-6">
+              <li>
+                <Link href="/privacy" className="underline-offset-4 transition-colors hover:text-ivory hover:underline hover:decoration-copper">
+                  Privacy
+                </Link>
+              </li>
+              <li>
+                <Link href="/terms" className="underline-offset-4 transition-colors hover:text-ivory hover:underline hover:decoration-copper">
+                  Terms
+                </Link>
+              </li>
+            </ul>
+          </div>
+          <p className="mt-3 text-xs text-ivory/45">
+            Photography: Shixart1985 via Wikimedia Commons (CC BY 2.0). See docs/frontend-assets.md.
+          </p>
         </Container>
       </div>
     </footer>
