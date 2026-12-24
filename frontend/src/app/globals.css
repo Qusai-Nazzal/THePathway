@@ -1,26 +1,65 @@
 @import "tailwindcss";
 
+@theme {
+  --color-navy: #172b36;
+  --color-navy-light: #223845;
+  --color-ivory: #f5f1e8;
+  --color-copper: #b96d43;
+  --color-slateblue: #718a91;
+  --color-stone: #d9d5cc;
+  --color-success: #287a59;
+  --color-warning: #b77932;
+  --color-error: #b64a45;
+  --color-muted: #64748b;
+
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-dm-serif);
+
+  --shadow-soft: 0 24px 48px -12px rgb(23 43 54 / 0.12);
+  --shadow-card: 0 2px 8px rgb(23 43 54 / 0.06);
+
+  --radius-card: 4px;
+  --radius-button: 2px;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --container-max: 80rem;
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-standard: 200ms;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  body {
+    background-color: var(--color-ivory);
+    color: var(--color-navy);
+    font-family: var(--font-sans);
+  }
+
+  ::selection {
+    background-color: var(--color-navy);
+    color: var(--color-ivory);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-copper);
+    outline-offset: 3px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -199,6 +199,25 @@ copy .env.example .env.local   # fresh clones only
 npm run dev                    # http://localhost:3000
 ```
 
+The public website uses Next.js 16 (App Router, JavaScript), React 19, and
+Tailwind CSS v4. Structure: `src/app` (layout, global styles, pages),
+`src/components/{brand,layout,ui}` (logo, header/footer, reusable UI),
+and `src/lib` (API client and content data access, site fallbacks, utilities).
+The design system is defined as Tailwind `@theme` tokens in
+`src/app/globals.css` — Pathway navy/ivory/copper/slate/stone palette,
+DM Serif Display headings with Inter body text (loaded via `next/font`),
+8-point spacing, max content width 1280px, subtle radii/shadows, and
+visible copper focus indicators with reduced-motion support.
+
+API access goes through `src/lib/api/client.js`, configured by
+`NEXT_PUBLIC_API_URL` (default `http://localhost:8000/api/v1`); it parses
+the backend response envelope and throws a typed `ApiError` (status +
+field errors) on failure. Never put secrets in `NEXT_PUBLIC_*` variables.
+Header/footer navigation and public settings are fetched from Laravel with
+graceful fallbacks when the API is unavailable or returns no items. The
+frontend has no test runner yet; verify with `npm run lint` and
+`npm run build` (see "Verification" below).
+
 ## Verification
 
 ```powershell
