@@ -1,11 +1,15 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Admin\InquiryController as AdminInquiryController;
+use App\Http\Controllers\Api\V1\Admin\NavigationItemController as AdminNavigationItemController;
+use App\Http\Controllers\Api\V1\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ContactController;
+use App\Http\Controllers\Api\V1\PublicNavigationController;
 use App\Http\Controllers\Api\V1\PublicPageController;
 use App\Http\Controllers\Api\V1\PublicPostController;
 use App\Http\Controllers\Api\V1\PublicServiceController;
+use App\Http\Controllers\Api\V1\PublicSettingController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Responses\ApiResponse;
 use Illuminate\Support\Facades\Route;
@@ -22,6 +26,8 @@ Route::get('/posts/{slug}', [PublicPostController::class, 'show'])->name('posts.
 Route::post('/contact', [ContactController::class, 'store'])
     ->middleware('throttle:contact')
     ->name('contact.store');
+Route::get('/settings/public', [PublicSettingController::class, 'show'])->name('settings.public');
+Route::get('/navigation', [PublicNavigationController::class, 'index'])->name('navigation.index');
 
 // Authentication routes.
 Route::post('/auth/login', [AuthController::class, 'login'])
@@ -41,6 +47,23 @@ Route::middleware('auth:sanctum')
         Route::get('/inquiries', [AdminInquiryController::class, 'index'])->name('admin.inquiries.index');
         Route::get('/inquiries/{inquiry}', [AdminInquiryController::class, 'show'])->name('admin.inquiries.show');
         Route::patch('/inquiries/{inquiry}', [AdminInquiryController::class, 'update'])->name('admin.inquiries.update');
+    });
+
+// Admin-only website configuration routes.
+Route::middleware(['auth:sanctum', 'can:settings.manage'])
+    ->prefix('admin')
+    ->group(function (): void {
+        Route::get('/settings', [AdminSettingController::class, 'index'])->name('admin.settings.index');
+        Route::put('/settings', [AdminSettingController::class, 'update'])->name('admin.settings.update');
+    });
+
+Route::middleware(['auth:sanctum', 'can:navigation.manage'])
+    ->prefix('admin')
+    ->group(function (): void {
+        Route::get('/navigation', [AdminNavigationItemController::class, 'index'])->name('admin.navigation.index');
+        Route::post('/navigation', [AdminNavigationItemController::class, 'store'])->name('admin.navigation.store');
+        Route::put('/navigation/{navigationItem}', [AdminNavigationItemController::class, 'update'])->name('admin.navigation.update');
+        Route::delete('/navigation/{navigationItem}', [AdminNavigationItemController::class, 'destroy'])->name('admin.navigation.destroy');
     });
 
 // Admin-only routes.
