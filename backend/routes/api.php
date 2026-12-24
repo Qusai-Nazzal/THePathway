@@ -1,8 +1,12 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Api\V1\Admin\InquiryController as AdminInquiryController;
 use App\Http\Controllers\Api\V1\Admin\MediaController as AdminMediaController;
 use App\Http\Controllers\Api\V1\Admin\NavigationItemController as AdminNavigationItemController;
+use App\Http\Controllers\Api\V1\Admin\PageController as AdminPageController;
+use App\Http\Controllers\Api\V1\Admin\PostController as AdminPostController;
+use App\Http\Controllers\Api\V1\Admin\ServiceController as AdminServiceController;
 use App\Http\Controllers\Api\V1\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ContactController;
@@ -75,6 +79,39 @@ Route::middleware(['auth:sanctum', 'can:media.manage'])
         Route::post('/media', [AdminMediaController::class, 'store'])->name('admin.media.store');
         Route::get('/media/{media}', [AdminMediaController::class, 'show'])->name('admin.media.show');
         Route::delete('/media/{media}', [AdminMediaController::class, 'destroy'])->name('admin.media.destroy');
+    });
+
+// Dashboard content management routes; authorization is enforced by policy.
+Route::middleware('auth:sanctum')
+    ->prefix('admin')
+    ->group(function (): void {
+        Route::get('/pages', [AdminPageController::class, 'index'])->name('admin.pages.index');
+        Route::post('/pages', [AdminPageController::class, 'store'])->name('admin.pages.store');
+        Route::get('/pages/{page}', [AdminPageController::class, 'show'])->name('admin.pages.show');
+        Route::put('/pages/{page}', [AdminPageController::class, 'update'])->name('admin.pages.update');
+        Route::delete('/pages/{page}', [AdminPageController::class, 'destroy'])->name('admin.pages.destroy');
+        Route::post('/pages/{page}/publish', [AdminPageController::class, 'publish'])->name('admin.pages.publish');
+        Route::post('/pages/{page}/archive', [AdminPageController::class, 'archive'])->name('admin.pages.archive');
+
+        Route::get('/posts', [AdminPostController::class, 'index'])->name('admin.posts.index');
+        Route::post('/posts', [AdminPostController::class, 'store'])->name('admin.posts.store');
+        Route::get('/posts/{post}', [AdminPostController::class, 'show'])->name('admin.posts.show');
+        Route::put('/posts/{post}', [AdminPostController::class, 'update'])->name('admin.posts.update');
+        Route::delete('/posts/{post}', [AdminPostController::class, 'destroy'])->name('admin.posts.destroy');
+        Route::post('/posts/{post}/publish', [AdminPostController::class, 'publish'])->name('admin.posts.publish');
+        Route::post('/posts/{post}/archive', [AdminPostController::class, 'archive'])->name('admin.posts.archive');
+
+        Route::get('/services', [AdminServiceController::class, 'index'])->name('admin.services.index');
+        Route::post('/services', [AdminServiceController::class, 'store'])->name('admin.services.store');
+        Route::get('/services/{service}', [AdminServiceController::class, 'show'])->name('admin.services.show');
+        Route::put('/services/{service}', [AdminServiceController::class, 'update'])->name('admin.services.update');
+        Route::delete('/services/{service}', [AdminServiceController::class, 'destroy'])->name('admin.services.destroy');
+
+        Route::get('/categories', [AdminCategoryController::class, 'index'])->name('admin.categories.index');
+        Route::post('/categories', [AdminCategoryController::class, 'store'])->name('admin.categories.store');
+        Route::get('/categories/{category}', [AdminCategoryController::class, 'show'])->name('admin.categories.show');
+        Route::put('/categories/{category}', [AdminCategoryController::class, 'update'])->name('admin.categories.update');
+        Route::delete('/categories/{category}', [AdminCategoryController::class, 'destroy'])->name('admin.categories.destroy');
     });
 
 // Admin-only routes.
