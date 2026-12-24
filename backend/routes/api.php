@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\InquiryController as AdminInquiryController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\ContactController;
 use App\Http\Controllers\Api\V1\PublicPageController;
 use App\Http\Controllers\Api\V1\PublicPostController;
 use App\Http\Controllers\Api\V1\PublicServiceController;
@@ -17,6 +19,9 @@ Route::get('/services', [PublicServiceController::class, 'index'])->name('servic
 Route::get('/services/{slug}', [PublicServiceController::class, 'show'])->name('services.show');
 Route::get('/posts', [PublicPostController::class, 'index'])->name('posts.index');
 Route::get('/posts/{slug}', [PublicPostController::class, 'show'])->name('posts.show');
+Route::post('/contact', [ContactController::class, 'store'])
+    ->middleware('throttle:contact')
+    ->name('contact.store');
 
 // Authentication routes.
 Route::post('/auth/login', [AuthController::class, 'login'])
@@ -28,6 +33,15 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('/auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
     Route::get('/auth/me', [AuthController::class, 'me'])->name('auth.me');
 });
+
+// Admin (dashboard) inquiry routes; authorization is enforced by policy.
+Route::middleware('auth:sanctum')
+    ->prefix('admin')
+    ->group(function (): void {
+        Route::get('/inquiries', [AdminInquiryController::class, 'index'])->name('admin.inquiries.index');
+        Route::get('/inquiries/{inquiry}', [AdminInquiryController::class, 'show'])->name('admin.inquiries.show');
+        Route::patch('/inquiries/{inquiry}', [AdminInquiryController::class, 'update'])->name('admin.inquiries.update');
+    });
 
 // Admin-only routes.
 Route::middleware(['auth:sanctum', 'can:users.manage'])

@@ -30,6 +30,8 @@ class AppServiceProvider extends ServiceProvider
             );
         });
 
+        RateLimiter::for('contact', fn (Request $request): Limit => Limit::perMinute(10)->by($request->ip()));
+
         Gate::define('dashboard.access', fn (User $user): bool => $user->isAdmin() || $user->isEditor());
         Gate::define('content.create', fn (User $user): bool => $user->isAdmin() || $user->isEditor());
         Gate::define('content.update', fn (User $user): bool => $user->isAdmin() || $user->isEditor());
