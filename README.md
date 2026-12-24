@@ -17,9 +17,9 @@ development):
 - API base path: **`/api/v1`** (e.g. `GET http://localhost:8000/api/v1/health`).
 - The frontend reads the API base from `NEXT_PUBLIC_API_URL`
   (see `frontend/.env.example`).
-- Authentication is planned with Laravel Sanctum (`config/sanctum.php`,
-  `HasApiTokens` on the User model, CORS in `config/cors.php` allows the
-  frontend origin with credentials). No auth flows are implemented yet.
+- Authentication uses Laravel Sanctum bearer tokens (`HasApiTokens` on the
+  User model; see "API" below). There is no public registration endpoint;
+  administrators manage dashboard users.
 - Tests: backend PHPUnit defaults to in-memory SQLite; they do not need MySQL.
 
 ## Prerequisites (verified locally)
@@ -78,6 +78,40 @@ DB_PASSWORD=<your-local-password>
 ```powershell
 php artisan migrate
 ```
+
+## API
+
+Base path: `/api/v1`. Successful responses use
+`{ "success": true, "message": "...", "data": { ... } }`; failures use
+`{ "success": false, "message": "...", "errors": { ... } }` with the
+matching HTTP status (validation `422`, unauthenticated `401`, forbidden
+`403`, not found `404`, throttled `429`).
+
+Authentication is an opaque Sanctum bearer token. `POST /auth/login` with
+`{ "email": ..., "password": ... }` returns `data.access_token`; send it as
+`Authorization: Bearer <token>`. Login is throttled to 5 attempts per minute
+per email/IP, and invalid credentials return `401` with a generic message.
+There is no public registration endpoint.
+
+| Endpoint                      | Access      | Description                          |
+| ----------------------------- | ----------- | ------------------------------------ |
+| `GET /health`                 | Public      | Service health check                 |
+| `POST /auth/login`            | Public      | Log in and issue an access token     |
+| `POST /auth/logout`           | Sanctum     | Revoke the current access token      |
+| `GET /auth/me`                | Sanctum     | Current user (safe fields) + abilities |
+| `GET /users`                  | Admin       | List dashboard users                 |
+| `PATCH /users/{user}/role`    | Admin       | Set a user's role (`admin`/`editor`); admins cannot change their own role |
+
+Authorization is enforced server-side with Laravel Gates and a user policy;
+the `abilities` returned by `/auth/me` are for frontend convenience only.
+Editors can access the dashboard APIs, create/edit content, manage
+categories and media, and view/update inquiries, but cannot publish or
+archive content, manage users, or manage settings/navigation. Admins can do
+everything editors can, plus publish/archive content, manage users and
+roles, and manage website settings and navigation.
+
+Backend tests use an isolated in-memory SQLite database (see
+"Verification" below), so they never touch the development MySQL database.
 
 ## Frontend (Next.js)
 

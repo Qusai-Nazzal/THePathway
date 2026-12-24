@@ -1,12 +1,28 @@
 <?php
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\UserController;
+use App\Http\Responses\ApiResponse;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/health', function () {
-    return response()->json(['status' => 'ok']);
-})->name('api.health');
+// Public routes.
+Route::get('/health', fn () => ApiResponse::success(['status' => 'ok']))->name('api.health');
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+// Authentication routes.
+Route::post('/auth/login', [AuthController::class, 'login'])
+    ->middleware('throttle:login')
+    ->name('auth.login');
+
+// Authenticated dashboard routes.
+Route::middleware('auth:sanctum')->group(function (): void {
+    Route::post('/auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
+    Route::get('/auth/me', [AuthController::class, 'me'])->name('auth.me');
+});
+
+// Admin-only routes.
+Route::middleware(['auth:sanctum', 'can:users.manage'])
+    ->prefix('users')
+    ->group(function (): void {
+        Route::get('/', [UserController::class, 'index'])->name('users.index');
+        Route::patch('/{user}/role', [UserController::class, 'updateRole'])->name('users.update-role');
+    });

@@ -16,6 +16,13 @@ use Laravel\Sanctum\HasApiTokens;
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
+    public const ROLE_ADMIN = 'admin';
+
+    public const ROLE_EDITOR = 'editor';
+
+    /** @var array<int, string> */
+    public const ROLES = [self::ROLE_ADMIN, self::ROLE_EDITOR];
+
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
 
@@ -25,17 +32,17 @@ class User extends Authenticatable
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'role' => 'editor',
+        'role' => self::ROLE_EDITOR,
     ];
 
     public function isAdmin(): bool
     {
-        return $this->role === 'admin';
+        return $this->role === self::ROLE_ADMIN;
     }
 
     public function isEditor(): bool
     {
-        return $this->role === 'editor';
+        return $this->role === self::ROLE_EDITOR;
     }
 
     public function createdPages(): HasMany
