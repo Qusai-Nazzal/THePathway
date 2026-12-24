@@ -101,9 +101,32 @@ There is no public registration endpoint.
 | `GET /services/{slug}`        | Public      | Visible service by slug (else `404`) |
 | `GET /posts`                  | Public      | Published posts (paginated; see below) |
 | `GET /posts/{slug}`           | Public      | Published post by slug (else `404`)  |
+| `POST /contact`               | Public      | Submit a contact inquiry (throttled to 10/min/IP) |
+| `GET /settings/public`        | Public      | Approved public settings as a key/value map |
+| `GET /navigation`             | Public      | Active navigation items, sorted; optional `?location=header\|footer` |
 | `POST /auth/login`            | Public      | Log in and issue an access token     |
 | `POST /auth/logout`           | Sanctum     | Revoke the current access token      |
 | `GET /auth/me`                | Sanctum     | Current user (safe fields) + abilities |
+| `GET /admin/inquiries`        | Editor/Admin | Paginated inquiries, newest first; optional `?status=` filter |
+| `GET /admin/inquiries/{inquiry}` | Editor/Admin | Full inquiry detail        |
+| `PATCH /admin/inquiries/{inquiry}` | Editor/Admin | Update `status`/`admin_notes`; handler assigned server-side |
+| `GET /admin/media`            | Editor/Admin | Paginated media library (with featured counts) |
+| `POST /admin/media`           | Editor/Admin | Upload an image (`file`, max 10 MB; jpg/png/webp/gif) |
+| `GET /admin/media/{media}`    | Editor/Admin | Media detail               |
+| `DELETE /admin/media/{media}` | Editor/Admin | Delete unreferenced media (file + record); in-use media returns `403` |
+| `GET\|POST /admin/pages`      | Editor/Admin | List/create pages (created as drafts) |
+| `GET\|PUT\|DELETE /admin/pages/{page}` | Editor/Admin | Page detail/update/delete |
+| `POST /admin/pages/{page}/publish\|archive` | Admin | Publish (sets `published_at`) / archive a page |
+| `GET\|POST /admin/posts`      | Editor/Admin | List/create posts (created as drafts; supports `status`/`category`/`search` filters) |
+| `GET\|PUT\|DELETE /admin/posts/{post}` | Editor/Admin | Post detail/update/delete (category sync via `category_ids`) |
+| `POST /admin/posts/{post}/publish\|archive` | Admin | Publish (sets `published_at`) / archive a post |
+| `GET\|POST /admin/services`   | Editor/Admin | List/create services (visibility, `sort_order`, categories) |
+| `GET\|PUT\|DELETE /admin/services/{service}` | Editor/Admin | Service detail/update/delete |
+| `GET\|POST /admin/categories` | Editor/Admin | List/create categories    |
+| `GET\|PUT\|DELETE /admin/categories/{category}` | Editor/Admin | Category detail/update/delete (deleting keeps posts/services, removes pivots) |
+| `GET\|PUT /admin/settings`    | Admin       | List/update approved website settings (`config/settings.php`) |
+| `GET\|POST /admin/navigation` | Admin       | List/create navigation items |
+| `PUT\|DELETE /admin/navigation/{navigationItem}` | Admin | Update/delete a navigation item |
 | `GET /users`                  | Admin       | List dashboard users                 |
 | `PATCH /users/{user}/role`    | Admin       | Set a user's role (`admin`/`editor`); admins cannot change their own role |
 
@@ -123,6 +146,38 @@ paginated responses include `meta` (`current_page`, `per_page`, `total`,
 `last_page`) alongside `data`; for example, a post object contains `title`,
 `slug`, `excerpt`, `body`, SEO fields, `published_at`, `author`, `featured_image`,
 and `categories`.
+
+Contact inquiries are submitted publicly with `name`, `email`, optional
+`phone`/`subject`, and `message`; administrative fields (`status`,
+`admin_notes`, `handled_by`, `handled_at`) sent by visitors are ignored and
+new inquiries always start as `new`. Dashboard users can list (filter by
+`status`), view, and update inquiries (`new`, `in_progress`, `responded`,
+`archived`); the handler and handling timestamp are always assigned from
+the authenticated user and the server clock on update.
+
+Settings management is admin-only and limited to the approved keys in
+`config/settings.php` (unknown keys or wrongly formatted values are
+rejected); the public settings endpoint exposes only keys marked public.
+Navigation management is admin-only; URLs must be safe relative paths or
+`http(s)` URLs (`javascript:`, protocol-relative, and other schemes are
+rejected).
+
+Media uploads are validated server-side (actual image content, MIME type,
+and a 10 MB limit), stored on the configured `public` disk under a
+server-generated UUID filename (client filenames are never used as storage
+paths), and recorded with the authenticated uploader and measured image
+dimensions. Run `php artisan storage:link` after a fresh clone so public
+media URLs resolve. Media referenced as a featured image cannot be
+deleted; deleting unreferenced media removes the database record first and
+then the physical file.
+
+In dashboard content endpoints, create/update never accept `status`,
+`published_at`, or ownership fields from the client: pages and posts are
+created as drafts with the authenticated user as creator/author, and only
+admins can publish (which sets `published_at` server-side) or archive via
+the dedicated endpoints. Post/service category assignments are validated
+and synchronized transactionally. Dashboard list endpoints are paginated
+(default 15, maximum 50 per page) with the same `meta` pagination object.
 
 Authorization is enforced server-side with Laravel Gates and a user policy;
 the `abilities` returned by `/auth/me` are for frontend convenience only.
