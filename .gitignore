@@ -1,0 +1,47 @@
+# Local environment files (secrets) — .env.example files may be committed
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+!.env.example
+
+# Dependencies and build output
+**/node_modules/
+**/.next/
+**/vendor/
+**/dist/
+**/coverage/
+
+# Generated local data and logs
+**/*.sqlite
+*.log
+**/.phpunit.result.cache
+**/.phpunit.cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# AI coding assistants and agent configurations
+.agents/
+.claude/
+.junie/
+.cursor/
+.windsurf/
+
+# AI / agent instruction files
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+.cursorignore
+.cursorrules
+.github/copilot-instructions.md
+
+# AI tool configuration
+.mcp.json
+opencode.json
+boost.json
