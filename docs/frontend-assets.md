@@ -27,3 +27,15 @@ Local photographs used by the public frontend. All images are stored in
   https://creativecommons.org/licenses/by/2.0/
 - **Attribution required:** Yes. Credit: Shixart1985 via Wikimedia Commons,
   CC BY 2.0 (also credited in the site footer).
+
+## about-portrait.jpg
+
+- **Use:** About page hero portrait (`frontend/src/app/about/page.js`).
+- **Description:** Woman in a black blazer holding a closed laptop in a
+  warm office setting (vertical crop, face cropped by the photographer).
+- **Source:** https://commons.wikimedia.org/wiki/File:Woman_holding_a_laptop_in_her_office.jpg
+- **Creator:** Shixart1985
+- **License:** Creative Commons Attribution 2.0 (CC BY 2.0) —
+  https://creativecommons.org/licenses/by/2.0/
+- **Attribution required:** Yes. Credit: Shixart1985 via Wikimedia Commons,
+  CC BY 2.0 (also credited in the site footer).
