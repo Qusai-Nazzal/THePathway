@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Admin\InquiryController as AdminInquiryController;
+use App\Http\Controllers\Api\V1\Admin\MediaController as AdminMediaController;
 use App\Http\Controllers\Api\V1\Admin\NavigationItemController as AdminNavigationItemController;
 use App\Http\Controllers\Api\V1\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Api\V1\AuthController;
@@ -64,6 +65,16 @@ Route::middleware(['auth:sanctum', 'can:navigation.manage'])
         Route::post('/navigation', [AdminNavigationItemController::class, 'store'])->name('admin.navigation.store');
         Route::put('/navigation/{navigationItem}', [AdminNavigationItemController::class, 'update'])->name('admin.navigation.update');
         Route::delete('/navigation/{navigationItem}', [AdminNavigationItemController::class, 'destroy'])->name('admin.navigation.destroy');
+    });
+
+// Dashboard media library routes (admin and editor).
+Route::middleware(['auth:sanctum', 'can:media.manage'])
+    ->prefix('admin')
+    ->group(function (): void {
+        Route::get('/media', [AdminMediaController::class, 'index'])->name('admin.media.index');
+        Route::post('/media', [AdminMediaController::class, 'store'])->name('admin.media.store');
+        Route::get('/media/{media}', [AdminMediaController::class, 'show'])->name('admin.media.show');
+        Route::delete('/media/{media}', [AdminMediaController::class, 'destroy'])->name('admin.media.destroy');
     });
 
 // Admin-only routes.
