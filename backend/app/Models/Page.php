@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -19,6 +20,15 @@ class Page extends Model
         return [
             'published_at' => 'datetime',
         ];
+    }
+
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query
+            ->where('status', 'published')
+            ->where(fn (Builder $query): Builder => $query
+                ->whereNull('published_at')
+                ->orWhere('published_at', '<=', now()));
     }
 
     public function creator(): BelongsTo

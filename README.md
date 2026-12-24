@@ -96,11 +96,33 @@ There is no public registration endpoint.
 | Endpoint                      | Access      | Description                          |
 | ----------------------------- | ----------- | ------------------------------------ |
 | `GET /health`                 | Public      | Service health check                 |
+| `GET /pages/{slug}`           | Public      | Published page by slug (else `404`)  |
+| `GET /services`               | Public      | Visible services, sorted by `sort_order` |
+| `GET /services/{slug}`        | Public      | Visible service by slug (else `404`) |
+| `GET /posts`                  | Public      | Published posts (paginated; see below) |
+| `GET /posts/{slug}`           | Public      | Published post by slug (else `404`)  |
 | `POST /auth/login`            | Public      | Log in and issue an access token     |
 | `POST /auth/logout`           | Sanctum     | Revoke the current access token      |
 | `GET /auth/me`                | Sanctum     | Current user (safe fields) + abilities |
 | `GET /users`                  | Admin       | List dashboard users                 |
 | `PATCH /users/{user}/role`    | Admin       | Set a user's role (`admin`/`editor`); admins cannot change their own role |
+
+Public content visibility: pages and posts require `status = published`
+and a `published_at` that is unset or not in the future (drafts, archived,
+and future-scheduled items return `404` on detail endpoints); services
+require `is_visible = true` and are sorted by `sort_order`. Featured media
+is serialized as `{url, alt_text, mime_type, width, height}` with the URL
+generated from the configured storage disk (no disk name or filesystem path
+is exposed). Post authors expose only their public `name`, and categories
+expose only `name` and `slug`.
+
+`GET /posts` supports `page` (default 1), `per_page` (default 15, maximum
+50 — larger values are capped), `category` (category slug), and `search`
+(title substring). Results are sorted newest `published_at` first, and
+paginated responses include `meta` (`current_page`, `per_page`, `total`,
+`last_page`) alongside `data`; for example, a post object contains `title`,
+`slug`, `excerpt`, `body`, SEO fields, `published_at`, `author`, `featured_image`,
+and `categories`.
 
 Authorization is enforced server-side with Laravel Gates and a user policy;
 the `abilities` returned by `/auth/me` are for frontend convenience only.
