@@ -1,6 +1,6 @@
-import { redirect } from "next/navigation";
 import PathwayLogo from "@/components/brand/PathwayLogo";
 import LoginForm from "@/components/auth/LoginForm";
+import AuthenticatedRedirect from "@/components/auth/AuthenticatedRedirect";
 import { safeNextPath } from "@/lib/auth/constants";
 import { getSessionUser } from "@/lib/auth/server";
 
@@ -10,12 +10,10 @@ export default async function LoginPage({ searchParams }) {
 
   const session = await getSessionUser();
 
-  if (session.status === "ok") {
-    redirect(nextPath);
-  }
-
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
+      {/* Redirects already-authenticated users to the dashboard client-side. */}
+      <AuthenticatedRedirect nextPath={nextPath} />
       <section
         aria-labelledby="login-heading"
         className="relative overflow-hidden bg-navy px-5 py-10 text-ivory sm:px-8 lg:flex lg:flex-col lg:justify-between lg:px-12 lg:py-12"

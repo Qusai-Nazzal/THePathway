@@ -13,9 +13,9 @@ export async function GET() {
   if (session.status === "unavailable") {
     return Response.json(
       { error: "Session could not be verified right now." },
-      502,
+      { status: 502 },
     );
   }
 
-  return Response.json({ error: "Not authenticated." }, 401);
+  return Response.json({ error: "Not authenticated." }, { status: 401 });
 }

@@ -9,6 +9,8 @@ export function proxy(request) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-pathname", pathname);
 
+  // Without an auth cookie, dashboard URLs bounce to /login with a
+  // validated intended destination.
   if (
     (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) &&
     !request.cookies.has(AUTH_COOKIE_NAME)

@@ -1,63 +1,89 @@
 import Link from "next/link";
+import { cn, formatDate } from "@/lib/utils";
+import { getDashboardOverview, getSessionUser } from "@/lib/auth/server";
 import Container from "@/components/layout/Container";
+import StatCard from "@/components/admin/StatCard";
 import { ROLE_LABELS } from "@/lib/auth/constants";
-import { getSessionUser } from "@/lib/auth/server";
+import PathwayLogo from "@/components/brand/PathwayLogo";
 
-const ABILITY_LABELS = {
-  "dashboard.access": "Access the dashboard",
-  "content.create": "Create content",
-  "content.update": "Edit content",
-  "content.publish": "Publish content",
-  "content.archive": "Archive content",
-  "categories.manage": "Manage categories",
-  "media.manage": "Manage media",
-  "inquiries.view": "View inquiries",
-  "inquiries.update": "Update inquiries",
-  "users.manage": "Manage users and roles",
-  "settings.manage": "Manage website settings",
-  "navigation.manage": "Manage navigation",
+const CONTENT_TYPE_LABELS = {
+  page: "Page",
+  post: "Article",
 };
 
-const AREAS = [
-  {
-    title: "Content",
-    summary:
-      "Pages, posts, and services — the editorial content of the public website.",
-    detail: "Coming in a later phase.",
-  },
-  {
-    title: "Media",
-    summary: "The shared image library used across pages, services, and articles.",
-    detail: "Coming in a later phase.",
-  },
-  {
-    title: "Inquiries",
-    summary:
-      "Messages submitted through the public contact form, ready to follow up.",
-    detail: "Coming in a later phase.",
-  },
-  {
-    title: "Website",
-    summary: "Public settings and navigation for the live website.",
-    detail: "Coming in a later phase.",
-  },
-];
+const STATUS_LABELS = {
+  draft: "Draft",
+  published: "Published",
+  archived: "Archived",
+};
 
 export default async function DashboardOverviewPage() {
-  const session = await getSessionUser();
-  const user = session.user;
-  const roleLabel = ROLE_LABELS[user.role] ?? user.role;
-  const firstName = user.name?.trim().split(/\s+/)[0] ?? "there";
-  const isAdmin = user.role === "admin";
-  const abilities = (session.abilities ?? []).filter(
-    (ability) => ABILITY_LABELS[ability],
-  );
+  const [session, overview] = await Promise.all([
+    getSessionUser(),
+    getDashboardOverview(),
+  ]);
+
+  const unavailable =
+    session.status !== "ok" || overview.status !== "ok";
+
+  const user = session.status === "ok" ? session.user : null;
+  const roleLabel = user ? (ROLE_LABELS[user.role] ?? user.role) : "";
+  const firstName = user?.name?.trim().split(/\s+/)[0] ?? "";
+  const data = overview.status === "ok" ? overview.data : null;
+
+  const pages = data?.content?.pages ?? { total: 0, published: 0, draft: 0 };
+  const posts = data?.content?.posts ?? { total: 0, published: 0, draft: 0 };
+  const services = data?.content?.services ?? { total: 0, visible: 0 };
+  const inquiries = data?.inquiries ?? { new: 0 };
+  const recentContent = data?.recent_content ?? [];
+
+  const today = new Date();
+  const formattedDate = new Intl.DateTimeFormat("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(today);
+
+  if (unavailable) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-ivory px-5 py-16">
+        <div className="w-full max-w-md text-center">
+          <div className="flex justify-center">
+            <PathwayLogo href="/dashboard" />
+          </div>
+          <h1 className="mt-10 font-serif text-3xl leading-tight text-navy">
+            Dashboard unavailable
+          </h1>
+          <p className="mt-4 leading-relaxed text-muted" role="alert">
+            We could not load the dashboard overview because the Pathway
+            service is unavailable right now. Please try again in a moment.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-4">
+            <Link
+              href="/dashboard"
+              className="inline-flex items-center justify-center rounded-[2px] bg-navy px-6 py-3 font-medium tracking-wide text-ivory transition-colors hover:bg-navy-light"
+            >
+              Try again
+            </Link>
+            <Link
+              href="/"
+              className="inline-flex items-center justify-center rounded-[2px] border border-navy/30 px-6 py-3 font-medium tracking-wide text-navy transition-colors hover:border-copper hover:bg-copper/10"
+            >
+              View public website
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <Container className="py-10 sm:py-12">
+    <Container className="py-10 sm:py-12 lg:py-16">
+      {/* Welcome area */}
       <section
-        aria-labelledby="overview-heading"
-        className="relative overflow-hidden bg-navy px-6 py-12 text-ivory sm:px-10 sm:py-16"
+        aria-labelledby="welcome-heading"
+        className="relative overflow-hidden bg-navy px-6 py-12 text-ivory sm:px-10 sm:py-16 lg:px-12 lg:py-20"
       >
         <svg
           aria-hidden="true"
@@ -85,138 +111,213 @@ export default async function DashboardOverviewPage() {
             <span aria-hidden="true" className="inline-block h-px w-10 bg-copper" />
             Dashboard overview
           </p>
-          <h1
-            id="overview-heading"
-            className="mt-6 font-serif text-4xl leading-[1.08] sm:text-5xl"
-          >
+          <h1 id="welcome-heading" className="mt-6 font-serif text-4xl leading-[1.08] sm:text-5xl">
             Welcome back, <span className="text-copper">{firstName}.</span>
           </h1>
           <p className="mt-5 text-lg leading-relaxed text-ivory/75">
-            This workspace will become the home for managing Pathway&rsquo;s
-            website. Sign-in and roles are live today; content, media,
-            inquiry, and website management areas arrive in later phases.
+            This is your Pathway CMS workspace. You are signed in as{" "}
+            <span className="font-medium">{user.name}</span> ({roleLabel}).{" "}
+            From here you can review published and draft content, check pending
+            inquiries, and open the public website.
           </p>
-          <p className="mt-8 inline-flex rounded-full border border-ivory/30 px-4 py-1.5 text-sm font-medium text-ivory">
+          <div className="mt-8 inline-flex items-center gap-2 rounded-full border border-ivory/30 px-4 py-1.5 text-sm font-medium text-ivory">
+            <span className="inline-block h-2 w-2 rounded-full bg-copper" />
             {roleLabel}
-          </p>
+          </div>
+          <p className="mt-4 text-sm text-ivory/60">{formattedDate}</p>
         </div>
       </section>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-12">
-        <section
-          aria-labelledby="session-heading"
-          className="border border-stone bg-white/60 p-6 sm:p-8 lg:col-span-5"
+      {/* Overview statistics */}
+      <section aria-labelledby="stats-heading" className="mt-12">
+        <h2
+          id="stats-heading"
+          className="font-serif text-2xl text-navy sm:text-3xl"
         >
-          <h2 id="session-heading" className="font-serif text-2xl text-navy">
-            Your session
-          </h2>
-          <dl className="mt-6 space-y-4 text-sm">
-            <div className="flex items-baseline justify-between gap-6 border-b border-stone/70 pb-4">
-              <dt className="font-medium text-muted">Signed in as</dt>
-              <dd className="text-right font-medium text-navy">{user.name}</dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-6 border-b border-stone/70 pb-4">
-              <dt className="font-medium text-muted">Email</dt>
-              <dd className="break-all text-right font-medium text-navy">{user.email}</dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-6">
-              <dt className="font-medium text-muted">Role</dt>
-              <dd className="font-medium text-navy">{roleLabel}</dd>
-            </div>
-          </dl>
+          Overview
+        </h2>
+        <p className="mt-3 leading-relaxed text-muted">
+          Real counts from the Pathway service. Zeros mean no content exists
+          yet — not missing data.
+        </p>
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard
+            label="Published pages"
+            value={pages.published}
+            icon="page"
+            context="Live on the public website"
+            variant="default"
+          />
+          <StatCard
+            label="Draft pages"
+            value={pages.draft}
+            icon="page"
+            context={pages.draft > 0 ? "Awaiting publication" : "None yet"}
+            variant="draft"
+          />
+          <StatCard
+            label="Published articles"
+            value={posts.published}
+            icon="post"
+            context="Live on the public website"
+            variant="default"
+          />
+          <StatCard
+            label="Pending inquiries"
+            value={inquiries.new}
+            icon="inquiry"
+            context={
+              inquiries.new > 0
+                ? "Awaiting your response"
+                : "No new messages"
+            }
+            variant="pending"
+          />
+        </div>
+      </section>
 
-          {abilities.length > 0 ? (
-            <>
-              <h3 className="mt-8 text-xs font-semibold uppercase tracking-[0.18em] text-muted">
-                Your access includes
-              </h3>
-              <ul className="mt-4 space-y-2">
-                {abilities.map((ability) => (
-                  <li key={ability} className="flex items-center gap-2.5 text-sm text-navy/80">
-                    <span aria-hidden="true" className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-copper" />
-                    {ABILITY_LABELS[ability]}
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : null}
-
-          <p className="mt-8 border-t border-stone pt-5 text-sm leading-relaxed text-muted">
-            Roles and permissions are enforced by the Pathway server.
-            Visibility in this dashboard never replaces those checks.
-          </p>
-        </section>
-
-        <section
-          aria-labelledby="areas-heading"
-          className="lg:col-span-7"
-        >
-          <h2 id="areas-heading" className="font-serif text-2xl text-navy">
-            CMS areas
-          </h2>
-          <p className="mt-3 leading-relaxed text-muted">
-            The management areas below are part of the dashboard architecture.
-            They will become available as each phase is implemented — until
-            then they are shown as upcoming rather than linked.
-          </p>
-
-          <ul className="mt-8 divide-y divide-stone border-y border-stone">
-            {AREAS.map((area) => (
+      {/* Recently updated content */}
+      <section
+        aria-labelledby="recent-heading"
+        className="mt-12 border border-stone bg-white/60 p-6 sm:p-8"
+      >
+        <h2 id="recent-heading" className="font-serif text-2xl text-navy">
+          Recently updated
+        </h2>
+        <p className="mt-3 leading-relaxed text-muted">
+          The most recently updated pages and articles across the CMS.
+        </p>
+        {recentContent.length > 0 ? (
+          <ul className="mt-6 divide-y divide-stone/60 space-y-0">
+            {recentContent.map((item) => (
               <li
-                key={area.title}
-                className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 py-5"
+                key={`${item.type}-${item.id}`}
+                className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-3 py-4 last:pb-0 first:pt-0"
               >
-                <div className="min-w-0">
-                  <h3 className="font-serif text-xl text-navy">{area.title}</h3>
-                  <p className="mt-1 max-w-md text-sm leading-relaxed text-muted">
-                    {area.summary}
-                  </p>
+                <div className="min-w-0 flex-1">
+                  <h3 className="font-serif text-lg text-navy leading-tight">
+                    {item.title}
+                  </h3>
+                  <div className="mt-1 inline-flex items-center gap-2.5 text-xs font-semibold uppercase tracking-wide text-muted">
+                    <span
+                      className={cn(
+                        "inline-flex items-center rounded-[2px] border px-2 py-0.5 leading-none",
+                        item.status === "published"
+                          ? "border-success/40 bg-success/5 text-success"
+                          : "border-stone/40 bg-stone/5 text-muted",
+                      )}
+                    >
+                      {STATUS_LABELS[item.status] ?? item.status}
+                    </span>
+                    <span className="text-stone">{CONTENT_TYPE_LABELS[item.type] ?? item.type}</span>
+                  </div>
                 </div>
-                <span className="rounded-full border border-stone bg-white/50 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-muted">
-                  {area.detail}
-                </span>
-              </li>
-            ))}
-
-            {isAdmin ? (
-              <li className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 py-5">
-                <div className="min-w-0">
-                  <h3 className="font-serif text-xl text-navy">Users</h3>
-                  <p className="mt-1 max-w-md text-sm leading-relaxed text-muted">
-                    Team accounts and administrator/editor roles.
-                  </p>
-                </div>
-                <span className="rounded-full border border-stone bg-white/50 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-muted">
-                  Coming in a later phase
-                </span>
-              </li>
-            ) : (
-              <li className="py-5">
-                <h3 className="font-serif text-xl text-navy">Users</h3>
-                <p className="mt-1 max-w-md text-sm leading-relaxed text-muted">
-                  User administration is available to administrators only, so
-                  it does not appear in your navigation.
+                <p className="text-right text-sm text-muted">
+                  {formatDate(item.updated_at)}
                 </p>
               </li>
-            )}
+            ))}
           </ul>
-
-          <div className="mt-10 flex flex-wrap gap-4">
-            <Link
-              href="/"
-              className="inline-flex items-center justify-center rounded-[2px] bg-navy px-6 py-3 font-medium tracking-wide text-ivory transition-colors hover:bg-navy-light"
-            >
-              View public website
-            </Link>
-            <Link
-              href="/contact"
-              className="inline-flex items-center justify-center rounded-[2px] border border-navy/30 px-6 py-3 font-medium tracking-wide text-navy transition-colors hover:border-copper hover:bg-copper/10"
-            >
-              Open the public contact page
-            </Link>
+        ) : (
+          <div className="mt-8 text-center text-muted">
+            <p>No recently updated content.</p>
+            <p className="mt-2 text-sm">
+              Create pages and articles to see them appear here.
+            </p>
           </div>
-        </section>
-      </div>
+        )}
+      </section>
+
+      {/* Quick actions */}
+      <section aria-labelledby="actions-heading" className="mt-12">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 id="actions-heading" className="font-serif text-2xl text-navy">
+              Quick actions
+            </h2>
+            <p className="mt-2 leading-relaxed text-muted">
+              Shortcuts to functionality that is available today.
+            </p>
+          </div>
+        </div>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Link
+            href="/"
+            className="flex flex-col items-start gap-2 rounded-[2px] border border-stone p-5 hover:border-copper hover:bg-copper/5 transition-colors"
+          >
+            <span className="text-muted">Visit website</span>
+            <span className="font-serif text-lg text-navy">View public website</span>
+          </Link>
+          <Link
+            href="/contact"
+            className="flex flex-col items-start gap-2 rounded-[2px] border border-stone p-5 hover:border-copper hover:bg-copper/5 transition-colors"
+          >
+            <span className="text-muted">Public contact form</span>
+            <span className="font-serif text-lg text-navy">Open contact page</span>
+          </Link>
+          <span
+            aria-disabled="true"
+            className="flex flex-col items-start gap-2 rounded-[2px] border border-stone/40 bg-stone/5 p-5 cursor-not-allowed text-muted"
+          >
+            <span>Content management</span>
+            <span className="font-serif text-lg text-stone">Pages · Posts · Services</span>
+            <span className="mt-1 inline-flex items-center gap-1 rounded-[2px] border border-stone/30 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
+              Coming in a later phase
+            </span>
+          </span>
+          <span
+            aria-disabled="true"
+            className="flex flex-col items-start gap-2 rounded-[2px] border border-stone/40 bg-stone/5 p-5 cursor-not-allowed text-muted"
+          >
+            <span>Administration</span>
+            <span className="font-serif text-lg text-stone">Media · Inquiries · Website</span>
+            <span className="mt-1 inline-flex items-center gap-1 rounded-[2px] border border-stone/30 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
+              Coming in a later phase
+            </span>
+          </span>
+        </div>
+      </section>
+
+      {/* Editorial guidance */}
+      <section
+        aria-labelledby="guidance-heading"
+        className="mt-12 rounded-[2px] border border-stone bg-white/60 p-6 sm:p-8"
+      >
+        <h2 id="guidance-heading" className="font-serif text-2xl text-navy">
+          Editorial guidance
+        </h2>
+        <p className="mt-3 leading-relaxed text-muted">
+          Your next steps in the Pathway CMS workspace:
+        </p>
+        <ul className="mt-5 space-y-3 text-sm leading-relaxed text-navy/90">
+          <li className="flex gap-3">
+            <span aria-hidden="true" className="shrink-0 text-copper">›</span>
+            <span>
+              Review the <strong>draft pages</strong> above and publish them
+              when ready. Publishing is available to administrators.
+            </span>
+          </li>
+          <li className="flex gap-3">
+            <span aria-hidden="true" className="shrink-0 text-copper">›</span>
+            <span>
+              Respond to any <strong>pending inquiries</strong> from the public
+              contact form.
+            </span>
+          </li>
+          <li className="flex gap-3">
+            <span aria-hidden="true" className="shrink-0 text-copper">›</span>
+            <span>
+              Preview the <strong>public website</strong> to see how your
+              published content appears to visitors.
+            </span>
+          </li>
+        </ul>
+        <p className="mt-5 border-t border-stone pt-5 text-xs leading-relaxed text-muted">
+          Content management screens (pages, posts, services, media, inquiries
+          and website settings) are implemented in later phases. Until then,
+          they appear as upcoming throughout the dashboard.
+        </p>
+      </section>
     </Container>
   );
 }

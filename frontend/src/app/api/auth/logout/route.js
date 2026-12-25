@@ -9,7 +9,7 @@ export async function POST(request) {
   if (!isSameOriginRequest(request)) {
     return Response.json(
       { error: "Sign-out could not be completed from this origin." },
-      403,
+      { status: 403 },
     );
   }
 

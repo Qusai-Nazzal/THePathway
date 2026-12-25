@@ -169,6 +169,35 @@ export async function authedApiRequest(path, options = {}) {
   return laravelRequest(path, { ...options, token });
 }
 
+/**
+ * Fetch the dashboard overview summary from Laravel using the HttpOnly
+ * cookie token. The token never reaches the browser.
+ *
+ * Returns: { status: "ok", data } | { status: "unavailable" } |
+ *          { status: "invalid" }
+ */
+export async function getDashboardOverview() {
+  const token = await getAuthToken();
+
+  if (!token) {
+    return { status: "invalid" };
+  }
+
+  const { status, payload } = await laravelRequest("/dashboard/overview", {
+    token,
+  });
+
+  if (status === 200 && payload?.success && payload.data) {
+    return { status: "ok", data: payload.data };
+  }
+
+  if (status === 401 || status === 403) {
+    return { status: "invalid" };
+  }
+
+  return { status: "unavailable" };
+}
+
 export async function setAuthCookie(token) {
   const store = await cookies();
 
