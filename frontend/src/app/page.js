@@ -368,10 +368,10 @@ export default function HomePage() {
                 to help you move forward with clarity and confidence.
               </p>
               <div className="mt-10 flex flex-wrap gap-4">
-                <Button href="#services" size="lg">
+                <Button href="/services" size="lg">
                   Explore our services
                 </Button>
-                <Button href="#contact" variant="secondary" size="lg">
+                <Button href="/contact" variant="secondary" size="lg">
                   Get in touch
                 </Button>
               </div>
@@ -537,10 +537,10 @@ export default function HomePage() {
                 you identify a thoughtful, practical next step.
               </p>
               <div className="mt-10 flex flex-wrap gap-4">
-                <Button href="#contact" variant="ivory" size="lg">
+                <Button href="/contact" variant="ivory" size="lg">
                   Get in touch
                 </Button>
-                <Button href="#services" variant="outlineLight" size="lg">
+                <Button href="/services" variant="outlineLight" size="lg">
                   Explore our services
                 </Button>
               </div>

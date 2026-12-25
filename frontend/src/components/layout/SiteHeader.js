@@ -37,7 +37,17 @@ export default function SiteHeader({ items = [] }) {
   }, [mobileOpen]);
 
   function isActive(item) {
-    return item.url === pathname;
+    const target = item.url?.split(/[?#]/)[0];
+
+    if (!target || !pathname) {
+      return false;
+    }
+
+    if (target === "/") {
+      return pathname === "/";
+    }
+
+    return pathname === target || pathname.startsWith(`${target}/`);
   }
 
   function linkProps(item) {
@@ -70,7 +80,7 @@ export default function SiteHeader({ items = [] }) {
           </nav>
 
           <div className="flex items-center gap-3">
-            <Button href="/#contact" size="sm" className="hidden md:inline-flex">
+            <Button href="/contact" size="sm" className="hidden md:inline-flex">
               Book a consultation
             </Button>
 
@@ -131,7 +141,7 @@ export default function SiteHeader({ items = [] }) {
               </Link>
             ))}
             <div className="py-4">
-              <Button href="/#contact" className="w-full" onClick={() => setMobileOpen(false)}>
+              <Button href="/contact" className="w-full" onClick={() => setMobileOpen(false)}>
                 Book a consultation
               </Button>
             </div>

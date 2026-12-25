@@ -166,7 +166,7 @@ async function ArticleContent({ params }) {
           ) : null}
           <PostMeta post={post} />
           <div className="mt-10 flex flex-wrap gap-4">
-            <Button href="#contact" variant="secondary">
+            <Button href="/contact" variant="secondary">
               Get in touch
             </Button>
             <Button href="/insights" variant="ghost">

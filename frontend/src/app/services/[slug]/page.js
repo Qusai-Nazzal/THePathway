@@ -129,7 +129,7 @@ async function ServiceDetailContent({ params }) {
             </p>
           ) : null}
           <div className="mt-9 flex flex-wrap gap-4">
-            <Button href="#contact">Get in touch</Button>
+            <Button href="/contact">Get in touch</Button>
             <Button href="/services" variant="secondary">
               Explore all services
             </Button>
@@ -168,7 +168,7 @@ async function ServiceDetailContent({ params }) {
                 will help you think through the right next step.
               </p>
               <div className="mt-6">
-                <Button href="#contact" variant="ivory">
+                <Button href="/contact" variant="ivory">
                   Get in touch
                 </Button>
               </div>

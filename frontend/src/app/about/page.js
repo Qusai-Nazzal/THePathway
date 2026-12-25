@@ -243,7 +243,7 @@ export default function AboutPage() {
         }
         description="Start with a conversation about where you are and where you hope to be — we will help you find a thoughtful next step."
         primary={{ label: "Explore our services", href: "/services" }}
-        secondary={{ label: "Get in touch", href: "#contact" }}
+        secondary={{ label: "Get in touch", href: "/contact" }}
       />
     </>
   );

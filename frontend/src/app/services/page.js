@@ -249,7 +249,7 @@ export default function ServicesPage() {
           </>
         }
         description="Describe your situation and we will suggest the most suitable starting point — honestly and without obligation."
-        primary={{ label: "Get in touch", href: "#contact" }}
+        primary={{ label: "Get in touch", href: "/contact" }}
         secondary={{ label: "More about Pathway", href: "/about" }}
       />
     </>
