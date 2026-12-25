@@ -6,6 +6,7 @@ import Button from "@/components/ui/Button";
 import Container from "@/components/layout/Container";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
+import { isPrerenderPostponeError } from "@/lib/api/client";
 import { getNavigation, getPublicSettings } from "@/lib/api/content";
 import { FALLBACK_FOOTER_NAVIGATION, FALLBACK_HEADER_NAVIGATION } from "@/lib/site";
 import "./globals.css";
@@ -33,6 +34,10 @@ export const metadata = {
     "Pathway is an international career development consultancy helping professionals and organisations navigate their next chapter with clarity and confidence.",
 };
 
+function fallbackReason(error) {
+  return error?.status ? `HTTP ${error.status}` : "network error";
+}
+
 async function SiteHeaderData() {
   let items = FALLBACK_HEADER_NAVIGATION;
 
@@ -43,7 +48,13 @@ async function SiteHeaderData() {
       items = navigation;
     }
   } catch (error) {
-    console.warn(`Navigation API unavailable, using fallback navigation: ${error.message}`);
+    if (isPrerenderPostponeError(error)) {
+      throw error;
+    }
+
+    console.warn(
+      `Navigation API unavailable (${fallbackReason(error)}), using fallback navigation: ${error.message}`,
+    );
   }
 
   return <SiteHeader items={items} />;
@@ -60,13 +71,25 @@ async function SiteFooterData() {
       items = navigation;
     }
   } catch (error) {
-    console.warn(`Navigation API unavailable, using fallback navigation: ${error.message}`);
+    if (isPrerenderPostponeError(error)) {
+      throw error;
+    }
+
+    console.warn(
+      `Navigation API unavailable (${fallbackReason(error)}), using fallback navigation: ${error.message}`,
+    );
   }
 
   try {
     settings = await getPublicSettings();
   } catch (error) {
-    console.warn(`Public settings API unavailable: ${error.message}`);
+    if (isPrerenderPostponeError(error)) {
+      throw error;
+    }
+
+    console.warn(
+      `Public settings API unavailable (${fallbackReason(error)}): ${error.message}`,
+    );
   }
 
   return <SiteFooter items={items} settings={settings} />;

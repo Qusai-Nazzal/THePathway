@@ -22,6 +22,15 @@ export function getApiBaseUrl() {
 
 export const API_BASE_URL = getApiBaseUrl();
 
+export function isPrerenderPostponeError(error) {
+  const message = error?.message;
+
+  return (
+    typeof message === "string" &&
+    message.includes("During prerendering, fetch() rejects when the prerender is complete")
+  );
+}
+
 export class ApiError extends Error {
   constructor(message, { status = 0, errors = {}, payload = null } = {}) {
     super(message);
@@ -94,6 +103,13 @@ export async function apiRequest(path, options = {}) {
       signal: signal ?? controller.signal,
     });
   } catch (error) {
+    // Next.js PPR rejects in-flight fetches when the static prerender pass
+    // completes; that signal must propagate so React can postpone and retry
+    // in the dynamic pass instead of treating it as a network failure.
+    if (isPrerenderPostponeError(error)) {
+      throw error;
+    }
+
     if (timedOut) {
       throw new ApiError("The request timed out. Please try again.", { status: 0 });
     }
