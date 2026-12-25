@@ -1,4 +1,4 @@
-import { apiGet, apiRequest } from "./client";
+import { apiGet, apiPost, apiRequest } from "./client";
 
 function buildQueryString(params = {}) {
   const searchParams = new URLSearchParams();
@@ -42,6 +42,10 @@ export async function getPage(slug, options = {}) {
 export async function getPublicSettings(options = {}) {
   const data = await apiGet("/settings/public", options);
   return data && typeof data === "object" && !Array.isArray(data) ? data : {};
+}
+
+export async function submitInquiry(payload, options = {}) {
+  return apiPost("/contact", payload, options);
 }
 
 export async function getNavigation(location, options = {}) {

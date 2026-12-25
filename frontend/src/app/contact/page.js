@@ -1,9 +1,11 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import Button from "@/components/ui/Button";
 import Container from "@/components/layout/Container";
+import ContactForm from "@/components/contact/ContactForm";
 import LoadingState from "@/components/ui/LoadingState";
 import SectionHeading from "@/components/ui/SectionHeading";
+import { isPrerenderPostponeError } from "@/lib/api/client";
 import { getPublicSettings } from "@/lib/api/content";
 
 export const metadata = {
@@ -11,14 +13,25 @@ export const metadata = {
   description:
     "Get in touch with Pathway to talk through your career direction, professional development goals, or organisational needs.",
   alternates: { canonical: "/contact" },
+  openGraph: {
+    title: "Contact | Pathway",
+    description:
+      "Get in touch with Pathway to talk through your career direction, professional development goals, or organisational needs.",
+    type: "website",
+    url: "/contact",
+  },
 };
 
-async function ContactDetails() {
+async function ContactMain() {
   let settings = {};
 
   try {
     settings = await getPublicSettings();
-  } catch {
+  } catch (error) {
+    if (isPrerenderPostponeError(error)) {
+      throw error;
+    }
+
     settings = {};
   }
 
@@ -26,80 +39,82 @@ async function ContactDetails() {
   const phone = settings.contact_phone;
 
   return (
-    <section aria-labelledby="contact-details-heading">
-      <Container className="py-16 sm:py-20 lg:py-24">
-        <div className="grid gap-14 lg:grid-cols-12">
-          <div className="lg:col-span-5">
+    <Container className="py-16 sm:py-20 lg:py-24">
+      <div className="grid gap-16 lg:grid-cols-12 lg:gap-12">
+        <div className="lg:col-span-4">
+          <div className="lg:sticky lg:top-32">
             <SectionHeading
               eyebrow="Getting in touch"
-              title="Tell us where you are — and where you hope to be"
-              description="A short message is usually enough to begin. Describe your current situation, what you are working towards, and any questions you already have."
+              title="How can we help?"
+              description="Whether you are considering a significant career change, planning your professional development, or looking for support for your organisation or team — a short message is a thoughtful place to begin."
             />
-            <div className="mt-10 flex flex-wrap gap-4">
-              <Button href="/services" variant="secondary">
-                Explore our services
-              </Button>
-              <Button href="/about" variant="ghost">
-                More about Pathway
-              </Button>
-            </div>
-          </div>
 
-          <div className="lg:col-span-6 lg:col-start-7">
-            <h2
-              id="contact-details-heading"
-              className="font-serif text-3xl leading-tight text-navy"
-            >
-              Contact details
-            </h2>
             {email || phone ? (
-              <ul className="mt-6 divide-y divide-stone border-y border-stone">
-                {email ? (
-                  <li className="py-6">
-                    <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-muted">
-                      Email
-                    </h3>
-                    <p className="mt-2">
-                      <a
-                        href={`mailto:${email}`}
-                        className="text-lg font-medium text-navy underline decoration-copper decoration-2 underline-offset-4 transition-colors hover:decoration-navy"
-                      >
-                        {email}
-                      </a>
-                    </p>
-                  </li>
-                ) : null}
-                {phone ? (
-                  <li className="py-6">
-                    <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-muted">
-                      Phone
-                    </h3>
-                    <p className="mt-2">
-                      <a
-                        href={`tel:${phone.replace(/[^+\d]/g, "")}`}
-                        className="text-lg font-medium text-navy underline decoration-copper decoration-2 underline-offset-4 transition-colors hover:decoration-navy"
-                      >
-                        {phone}
-                      </a>
-                    </p>
-                  </li>
-                ) : null}
-              </ul>
-            ) : (
-              <p className="mt-6 max-w-xl leading-relaxed text-muted">
-                Reach out through the pathways below and a member of our team
-                will respond personally.
-              </p>
-            )}
-            <p className="mt-6 max-w-xl leading-relaxed text-muted">
+              <div className="mt-10">
+                <h3 className="font-serif text-xl text-navy">Contact details</h3>
+                <ul className="mt-4 divide-y divide-stone border-y border-stone">
+                  {email ? (
+                    <li className="py-4">
+                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted">
+                        Email
+                      </p>
+                      <p className="mt-1 break-words">
+                        <a
+                          href={`mailto:${email}`}
+                          className="font-medium text-navy underline decoration-copper decoration-2 underline-offset-4 transition-colors hover:decoration-navy"
+                        >
+                          {email}
+                        </a>
+                      </p>
+                    </li>
+                  ) : null}
+                  {phone ? (
+                    <li className="py-4">
+                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted">
+                        Phone
+                      </p>
+                      <p className="mt-1">
+                        <a
+                          href={`tel:${phone.replace(/[^+\d]/g, "")}`}
+                          className="font-medium text-navy underline decoration-copper decoration-2 underline-offset-4 transition-colors hover:decoration-navy"
+                        >
+                          {phone}
+                        </a>
+                      </p>
+                    </li>
+                  ) : null}
+                </ul>
+              </div>
+            ) : null}
+
+            <p className="mt-10 leading-relaxed text-muted">
               In your message, it helps to share where you are now, what feels
               uncertain or important, and the kind of support you are looking
               for — there is no need to have everything figured out first.
             </p>
           </div>
         </div>
-      </Container>
-    </section>
+
+        <div className="lg:col-span-7 lg:col-start-6">
+          <h2
+            id="contact-form-heading"
+            className="font-serif text-3xl leading-tight text-navy"
+          >
+            Send an inquiry
+          </h2>
+          <p className="mt-4 max-w-xl leading-relaxed text-muted">
+            Tell us a little about your situation. Fields marked{" "}
+            <span aria-hidden="true" className="text-copper">
+              *
+            </span>{" "}
+            are required.
+          </p>
+          <div className="mt-10">
+            <ContactForm />
+          </div>
+        </div>
+      </div>
+    </Container>
   );
 }
 
@@ -131,7 +146,7 @@ export default function ContactPage() {
             strokeLinecap="square"
           />
         </svg>
-        <Container className="relative py-16 sm:py-20 lg:py-24">
+        <Container className="relative py-14 sm:py-16 lg:py-20">
           <Breadcrumbs
             tone="light"
             items={[
@@ -141,24 +156,67 @@ export default function ContactPage() {
           />
           <p className="mt-10 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-ivory/70">
             <span aria-hidden="true" className="inline-block h-px w-10 bg-copper" />
-            Contact
+            Let&rsquo;s start a conversation
           </p>
           <h1
             id="contact-heading"
-            className="mt-6 max-w-3xl font-serif text-5xl leading-[1.05] sm:text-6xl lg:text-7xl"
+            className="mt-6 max-w-3xl font-serif text-5xl leading-[1.05] sm:text-6xl"
           >
-            Start with a <span className="text-copper">conversation.</span>
+            Every next chapter begins with a{" "}
+            <span className="text-copper">conversation.</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ivory/75">
-            Tell us where you are and where you hope to be. We will help you
-            identify a thoughtful, practical next step.
+            Whether you are weighing a career transition, developing
+            professionally, or considering support for your organisation —
+            we would be glad to hear from you.
           </p>
         </Container>
       </section>
 
-      <Suspense fallback={<LoadingState message="Loading contact details…" />}>
-        <ContactDetails />
-      </Suspense>
+      <section aria-labelledby="contact-form-heading">
+        <Suspense
+          fallback={
+            <Container className="py-20">
+              <LoadingState message="Loading contact details…" />
+            </Container>
+          }
+        >
+          <ContactMain />
+        </Suspense>
+      </section>
+
+      <section aria-labelledby="contact-explore-heading" className="bg-parchment">
+        <Container className="py-14 sm:py-16">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2
+                id="contact-explore-heading"
+                className="font-serif text-3xl leading-tight text-navy"
+              >
+                Prefer to explore first?
+              </h2>
+              <p className="mt-3 max-w-xl leading-relaxed text-muted">
+                Read more about how we work, the services we offer, and
+                perspectives from the Pathway Journal.
+              </p>
+            </div>
+            <p className="flex flex-wrap gap-x-8 gap-y-3">
+              <Link
+                href="/services"
+                className="font-medium text-navy underline decoration-copper decoration-2 underline-offset-4 transition-colors hover:decoration-navy"
+              >
+                Explore our services
+              </Link>
+              <Link
+                href="/insights"
+                className="font-medium text-navy underline decoration-copper decoration-2 underline-offset-4 transition-colors hover:decoration-navy"
+              >
+                Read our insights
+              </Link>
+            </p>
+          </div>
+        </Container>
+      </section>
     </>
   );
 }
