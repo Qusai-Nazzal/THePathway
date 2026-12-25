@@ -22,7 +22,9 @@ export async function generateMetadata({ params }) {
     const post = await getPostCached(slug);
 
     return {
-      title: post.seo_title || post.title,
+      title: post.seo_title
+        ? { absolute: post.seo_title }
+        : post.title,
       description:
         post.seo_description ||
         post.excerpt ||

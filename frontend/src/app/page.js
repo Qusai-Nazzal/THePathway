@@ -14,6 +14,7 @@ export const metadata = {
   title: { absolute: "Pathway — International Career Development" },
   description:
     "Practical career guidance, professional resources and support to help you move forward with clarity and confidence.",
+  alternates: { canonical: "/" },
 };
 
 const philosophySteps = [
@@ -256,7 +257,7 @@ async function InsightsSection() {
               <article className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
                 <div className="relative aspect-[4/3] overflow-hidden bg-stone">
                   {featured.featured_image?.url ? (
-                    <Link href={`/posts/${featured.slug}`} aria-label={`Read: ${featured.title}`} className="block h-full w-full">
+                    <Link href={`/insights/${featured.slug}`} aria-label={`Read: ${featured.title}`} className="block h-full w-full">
                       <Image
                         src={featured.featured_image.url}
                         alt={featured.featured_image.alt_text || featured.title}
@@ -280,7 +281,7 @@ async function InsightsSection() {
                   ) : null}
                   <h3 className="mt-3 font-serif text-3xl leading-snug text-navy sm:text-4xl">
                     <Link
-                      href={`/posts/${featured.slug}`}
+                      href={`/insights/${featured.slug}`}
                       className="underline-offset-4 transition-colors hover:underline hover:decoration-copper hover:decoration-2"
                     >
                       {featured.title}
@@ -302,7 +303,7 @@ async function InsightsSection() {
                     <article key={post.slug}>
                       {post.featured_image?.url ? (
                         <div className="relative mb-6 aspect-[16/9] overflow-hidden bg-stone">
-                          <Link href={`/posts/${post.slug}`} aria-label={`Read: ${post.title}`} className="block h-full w-full">
+                          <Link href={`/insights/${post.slug}`} aria-label={`Read: ${post.title}`} className="block h-full w-full">
                             <Image
                               src={post.featured_image.url}
                               alt={post.featured_image.alt_text || post.title}
@@ -320,7 +321,7 @@ async function InsightsSection() {
                       ) : null}
                       <h3 className="mt-2 font-serif text-2xl leading-snug text-navy">
                         <Link
-                          href={`/posts/${post.slug}`}
+                          href={`/insights/${post.slug}`}
                           className="underline-offset-4 transition-colors hover:underline hover:decoration-copper hover:decoration-2"
                         >
                           {post.title}

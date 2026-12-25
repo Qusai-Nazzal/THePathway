@@ -112,7 +112,7 @@ export default function SiteFooter({ items = [], settings = {} }) {
               </li>
             </ul>
           </div>
-          <p className="mt-3 text-xs text-ivory/45">
+          <p className="mt-3 text-xs text-ivory/60">
             Photography: Shixart1985 via Wikimedia Commons (CC BY 2.0). See docs/frontend-assets.md.
           </p>
         </Container>

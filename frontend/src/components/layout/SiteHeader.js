@@ -80,9 +80,11 @@ export default function SiteHeader({ items = [] }) {
           </nav>
 
           <div className="flex items-center gap-3">
-            <Button href="/contact" size="sm" className="hidden md:inline-flex">
-              Book a consultation
-            </Button>
+            <span className="hidden md:inline-flex">
+              <Button href="/contact" size="sm" className="whitespace-nowrap">
+                Book a consultation
+              </Button>
+            </span>
 
             <button
               ref={toggleRef}

@@ -32,6 +32,12 @@ export const metadata = {
   },
   description:
     "Pathway is an international career development consultancy helping professionals and organisations navigate their next chapter with clarity and confidence.",
+  openGraph: {
+    title: "Pathway — International Career Development",
+    description:
+      "Pathway is an international career development consultancy helping professionals and organisations navigate their next chapter with clarity and confidence.",
+    type: "website",
+  },
 };
 
 function fallbackReason(error) {
@@ -113,9 +119,11 @@ function HeaderFallback() {
             ))}
           </nav>
           <div className="flex items-center gap-3">
-            <Button href="/contact" size="sm" className="hidden md:inline-flex">
-              Book a consultation
-            </Button>
+            <span className="hidden md:inline-flex">
+              <Button href="/contact" size="sm" className="whitespace-nowrap">
+                Book a consultation
+              </Button>
+            </span>
             <span aria-hidden="true" className="inline-flex h-11 w-11 items-center justify-center lg:hidden">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" focusable="false">
                 <path

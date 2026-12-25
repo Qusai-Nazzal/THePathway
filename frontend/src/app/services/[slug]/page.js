@@ -22,7 +22,9 @@ export async function generateMetadata({ params }) {
     const service = await getServiceCached(slug);
 
     return {
-      title: service.seo_title || service.title,
+      title: service.seo_title
+        ? { absolute: service.seo_title }
+        : service.title,
       description:
         service.seo_description ||
         service.excerpt ||

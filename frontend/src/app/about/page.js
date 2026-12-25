@@ -20,7 +20,9 @@ export async function generateMetadata() {
   const page = await getAboutPage();
 
   return {
-    title: page?.seo_title || page?.title || "About Pathway",
+    title: page?.seo_title
+      ? { absolute: page.seo_title }
+      : page?.title || "About Pathway",
     description:
       page?.seo_description ||
       page?.excerpt ||
