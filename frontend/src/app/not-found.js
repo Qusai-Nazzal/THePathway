@@ -1,4 +1,12 @@
+import { Suspense } from "react";
+import {
+  PublicFooterData,
+  PublicHeaderData,
+  PublicHeaderFallback,
+} from "@/components/layout/PublicChrome";
+import SiteFooter from "@/components/layout/SiteFooter";
 import NotFoundState from "@/components/ui/NotFoundState";
+import { FALLBACK_FOOTER_NAVIGATION } from "@/lib/site";
 
 export const metadata = {
   title: "Page not found",
@@ -7,5 +15,17 @@ export const metadata = {
 };
 
 export default function NotFound() {
-  return <NotFoundState />;
+  return (
+    <>
+      <Suspense fallback={<PublicHeaderFallback />}>
+        <PublicHeaderData />
+      </Suspense>
+      <main className="flex-1">
+        <NotFoundState />
+      </main>
+      <Suspense fallback={<SiteFooter items={FALLBACK_FOOTER_NAVIGATION} settings={{}} />}>
+        <PublicFooterData />
+      </Suspense>
+    </>
+  );
 }
