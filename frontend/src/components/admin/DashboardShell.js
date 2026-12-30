@@ -156,14 +156,18 @@ function SidebarNav({ items, pathname, onNavigate }) {
               <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-ivory/45">
                 {item.group}
               </p>
-              <span aria-disabled="true" title="Coming in a later phase" className="flex cursor-not-allowed items-center gap-3 rounded-[2px] px-3 py-2.5 text-sm font-medium text-ivory/40">
-                <Icon name={item.icon} className="h-5 w-5 shrink-0" />
-                <span className="flex-1">{item.label}</span>
-                <span className="rounded-full border border-ivory/25 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-ivory/50">
-                  Soon
+              {item.href ? (
+                <NavItem item={item} pathname={pathname} onNavigate={onNavigate} />
+              ) : (
+                <span aria-disabled="true" title="Coming in a later phase" className="flex cursor-not-allowed items-center gap-3 rounded-[2px] px-3 py-2.5 text-sm font-medium text-ivory/40">
+                  <Icon name={item.icon} className="h-5 w-5 shrink-0" />
+                  <span className="flex-1">{item.label}</span>
+                  <span className="rounded-full border border-ivory/25 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-ivory/50">
+                    Soon
+                  </span>
+                  <span className="sr-only">(upcoming)</span>
                 </span>
-                <span className="sr-only">(upcoming)</span>
-              </span>
+              )}
             </li>
           ) : (
             <li key={item.label}>

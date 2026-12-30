@@ -219,6 +219,50 @@ class CmsPagesApiTest extends TestCase
         $this->assertDatabaseHas('media', ['id' => $media->id]);
     }
 
+    public function test_admin_listing_searches_by_title_and_paginates(): void
+    {
+        $editor = $this->createUser();
+        $headers = $this->bearerHeaders($editor);
+
+        Page::create([
+            'title' => 'Career Strategy Guide', 'slug' => 'career-strategy', 'body' => 'Body.',
+            'status' => 'published', 'published_at' => now()->subDay(),
+        ]);
+        Page::create([
+            'title' => 'Team Coaching Overview', 'slug' => 'team-coaching', 'body' => 'Body.',
+            'status' => 'draft',
+        ]);
+        Page::create([
+            'title' => 'Career Transitions', 'slug' => 'career-transitions', 'body' => 'Body.',
+            'status' => 'draft',
+        ]);
+
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/admin/pages?search=Career')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 2)
+            ->assertJsonCount(2, 'data');
+
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/admin/pages?search=career')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 2);
+
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/admin/pages?search=nonexistent-title')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 0)
+            ->assertJsonCount(0, 'data');
+
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/admin/pages?per_page=2&page=2')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 3)
+            ->assertJsonPath('meta.current_page', 2)
+            ->assertJsonPath('meta.last_page', 2)
+            ->assertJsonCount(1, 'data');
+    }
+
     public function test_unauthenticated_admin_page_access_is_rejected(): void
     {
         $this->getJson('/api/v1/admin/pages')->assertStatus(401);

@@ -255,16 +255,18 @@ export default async function DashboardOverviewPage() {
             <span className="text-muted">Public contact form</span>
             <span className="font-serif text-lg text-navy">Open contact page</span>
           </Link>
-          <span
-            aria-disabled="true"
-            className="flex flex-col items-start gap-2 rounded-[2px] border border-stone/40 bg-stone/5 p-5 cursor-not-allowed text-muted"
+          <Link
+            href="/dashboard/pages"
+            className="flex flex-col items-start gap-2 rounded-[2px] border border-stone p-5 hover:border-copper hover:bg-copper/5 transition-colors"
           >
-            <span>Content management</span>
-            <span className="font-serif text-lg text-stone">Pages · Posts · Services</span>
-            <span className="mt-1 inline-flex items-center gap-1 rounded-[2px] border border-stone/30 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
-              Coming in a later phase
+            <span className="text-muted">Content management</span>
+            <span className="font-serif text-lg text-navy">Manage pages</span>
+            <span className="mt-1 text-sm leading-relaxed text-muted">
+              {pages.draft > 0
+                ? `${pages.draft} draft ${pages.draft === 1 ? "page" : "pages"} awaiting publication`
+                : "Create and edit website pages"}
             </span>
-          </span>
+          </Link>
           <span
             aria-disabled="true"
             className="flex flex-col items-start gap-2 rounded-[2px] border border-stone/40 bg-stone/5 p-5 cursor-not-allowed text-muted"
@@ -294,7 +296,12 @@ export default async function DashboardOverviewPage() {
             <span aria-hidden="true" className="shrink-0 text-copper">›</span>
             <span>
               Review the <strong>draft pages</strong> above and publish them
-              when ready. Publishing is available to administrators.
+              when ready. Publishing is available to administrators. You can
+              open the{" "}
+              <Link href="/dashboard/pages" className="font-medium text-navy underline decoration-copper decoration-2 underline-offset-4">
+                pages manager
+              </Link>{" "}
+              to edit them.
             </span>
           </li>
           <li className="flex gap-3">
@@ -313,9 +320,9 @@ export default async function DashboardOverviewPage() {
           </li>
         </ul>
         <p className="mt-5 border-t border-stone pt-5 text-xs leading-relaxed text-muted">
-          Content management screens (pages, posts, services, media, inquiries
-          and website settings) are implemented in later phases. Until then,
-          they appear as upcoming throughout the dashboard.
+          Posts, services, media, inquiries and website settings are implemented
+          in later phases. Until then, they appear as upcoming throughout the
+          dashboard. Pages are available now from the sidebar.
         </p>
       </section>
     </Container>

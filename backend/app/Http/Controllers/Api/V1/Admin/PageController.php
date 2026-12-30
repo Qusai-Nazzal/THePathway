@@ -31,6 +31,11 @@ class PageController extends Controller
         $pages = Page::query()
             ->with(['creator', 'featuredImage'])
             ->when($filters['status'] ?? null, fn (Builder $query, string $status): Builder => $query->where('status', $status))
+            ->when($filters['search'] ?? null, function (Builder $query, string $search): Builder {
+                $term = '%'.addcslashes($search, '%_\\').'%';
+
+                return $query->where('title', 'like', $term);
+            })
             ->orderByDesc('updated_at')
             ->orderByDesc('id')
             ->paginate($perPage);

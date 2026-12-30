@@ -21,6 +21,7 @@ class ListAdminPagesRequest extends FormRequest
             'page' => ['nullable', 'integer', 'min:1'],
             'per_page' => ['nullable', 'integer', 'min:1'],
             'status' => ['nullable', 'string', Rule::in(['draft', 'published', 'archived'])],
+            'search' => ['nullable', 'string', 'max:255'],
         ];
     }
 }
