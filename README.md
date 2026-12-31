@@ -278,3 +278,18 @@ pathway/
 ├── frontend/   Next.js 16 public website + CMS dashboard (src/ App Router)
 └── docs/       Project documentation (e.g. frontend image licences)
 ```
+1. Full application architecture
+
+<img width="2164" height="3752" alt="image" src="https://github.com/user-attachments/assets/c5b9aedf-b76f-40c9-bee5-951744090755" />
+
+2. How authentication works
+
+<img width="2564" height="2298" alt="image" src="https://github.com/user-attachments/assets/644616b5-0b9f-4fb3-94e2-249a1f713250" />
+
+3. Backend modules and database relationships
+
+<img width="1406" height="1862" alt="image" src="https://github.com/user-attachments/assets/8839299c-a0e2-4bb6-a3f3-741df2ff2218" />
+
+AI functionality
+
+<img width="3438" height="152" alt="image" src="https://github.com/user-attachments/assets/f6cff93c-c269-40f8-9f83-3eea3fb2fc8f" />
