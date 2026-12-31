@@ -24,9 +24,8 @@ dashboard lets the Pathway team manage that content.
 - User management with administrator/editor roles (administrators only)
 - Role-aware navigation; Laravel Gates remain the authorization authority
 
-All planned CMS modules are implemented. The dashboard is feature-complete
-for the current product scope; future work (for example an AI assistant) is
-not part of this codebase yet.
+All planned CMS modules — including the AI Content Assistant — are
+implemented. The dashboard is feature-complete for the current product scope.
 
 ## Project status
 
@@ -294,11 +293,24 @@ AI_TIMEOUT=60
 AI_MAX_OUTPUT_TOKENS=2000
 ```
 
+The AI assistant is **optional**. Live generation requires **your own API key**
+from an OpenAI-compatible provider (for example OpenAI, or any provider exposing
+the same chat-completions API via `AI_BASE_URL`); the repository contains no key
+and none is ever committed. To enable it locally:
+
+1. Copy `backend/.env.example` to `backend/.env` (fresh clones) and set
+   `AI_API_KEY` to your personal provider key in that local file only.
+2. Optionally adjust `AI_BASE_URL`, `AI_MODEL`, `AI_TIMEOUT` and
+   `AI_MAX_OUTPUT_TOKENS` for your provider.
+3. Restart the backend (`php artisan serve`) so Laravel reloads the environment.
+   The assistant page will then show the provider as configured.
+
 With `AI_API_KEY` empty the assistant shows a clear "not configured" state and
-the rest of the CMS is unaffected. Generation is rate-limited (10 requests per
-minute per administrator), inputs are length-capped, provider errors are
-returned as safe application messages, and generated HTML is sanitized against
-the same allow-list used by the public website.
+the rest of the CMS — public website, posts, pages, media, inquiries — works
+completely normally; no AI behaviour is simulated. Generation is rate-limited
+(10 requests per minute per administrator), inputs are length-capped, provider
+errors are returned as safe application messages, and generated HTML is
+sanitized against the same allow-list used by the public website.
 
 **Operations:** generate article draft (title/excerpt/body/SEO as structured
 JSON), rewrite, improve, expand, summarize, and SEO metadata. Generated
