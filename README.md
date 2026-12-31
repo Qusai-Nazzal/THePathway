@@ -1,8 +1,48 @@
 # Pathway
 
-Premium international career development consultancy website with a CMS
-dashboard and an AI content assistant. This repository currently contains
-the Phase 2 infrastructure foundation only — no product features yet.
+Pathway is the website and content-management system for an international
+career development consultancy. The public website presents the consultancy's
+services and articles and accepts contact inquiries; an authenticated CMS
+dashboard lets the Pathway team manage that content.
+
+## Features
+
+**Public website**
+
+- Home, About, Services, and Insights (articles) sections with SEO metadata
+- Contact form that stores inquiries in the CMS (throttled, validated)
+- Privacy Policy and Terms of Use pages, custom not-found experience
+- Responsive, accessible design (WCAG AA-minded), reduced-motion support
+
+**CMS dashboard** (sign-in required; roles: Administrator and Editor)
+
+- Overview with real content statistics and recently updated content
+- Pages management — create/edit drafts, publish/archive (Admin), delete
+- Posts (Insights articles) management with category assignment
+- Categories management (deleting a category never deletes articles)
+- Role-aware navigation; Laravel Gates remain the authorization authority
+
+**Planned (not yet implemented):** Services, Media library, Inquiries,
+Website Settings, and User Management dashboard screens. Their backend APIs
+already exist; the dashboard UI arrives in later phases.
+
+## Project status
+
+| Phase | Scope | Status |
+| ----- | ----- | ------ |
+| 1 | Project foundation | Done |
+| 2 | Laravel API (content, auth, inquiries, media, settings, navigation, users) | Done |
+| 3 | Public website | Done |
+| 4.1 | CMS dashboard foundation (Sanctum auth, secure server-side boundary) | Done |
+| 4.2 | Dashboard overview with real CMS statistics | Done |
+| 4.3 | Pages management | Done |
+| 4.4 | Posts & Categories management | Done |
+| 4.5+ | Services, Media, Inquiries, Settings, Users dashboards | Planned |
+
+This is a working codebase under active development, not a production release.
+There is no licence file in the repository yet; a licence should be chosen by
+the project owner before any reuse. Photography is credited in
+[`docs/frontend-assets.md`](docs/frontend-assets.md).
 
 ## Architecture
 
@@ -17,9 +57,11 @@ development):
 - API base path: **`/api/v1`** (e.g. `GET http://localhost:8000/api/v1/health`).
 - The frontend reads the API base from `NEXT_PUBLIC_API_URL`
   (see `frontend/.env.example`).
-- Authentication uses Laravel Sanctum bearer tokens (`HasApiTokens` on the
-  User model; see "API" below). There is no public registration endpoint;
-  administrators manage dashboard users.
+- Authentication uses Laravel Sanctum. The dashboard never exposes tokens to
+  browser JavaScript: the Next.js server validates the session against the
+  API and keeps the token in an HttpOnly cookie (see `frontend/src/lib/auth`).
+  There is no public registration endpoint; administrators manage dashboard
+  users. Roles (`admin`, `editor`) and their abilities come from the API.
 - Tests: backend PHPUnit defaults to in-memory SQLite; they do not need MySQL.
 
 ## Prerequisites (verified locally)
@@ -122,7 +164,7 @@ There is no public registration endpoint.
 | `POST /admin/posts/{post}/publish\|archive` | Admin | Publish (sets `published_at`) / archive a post |
 | `GET\|POST /admin/services`   | Editor/Admin | List/create services (visibility, `sort_order`, categories) |
 | `GET\|PUT\|DELETE /admin/services/{service}` | Editor/Admin | Service detail/update/delete |
-| `GET\|POST /admin/categories` | Editor/Admin | List/create categories    |
+| `GET\|POST /admin/categories` | Editor/Admin | List/create categories (list supports `search`/`page`/`per_page`) |
 | `GET\|PUT\|DELETE /admin/categories/{category}` | Editor/Admin | Category detail/update/delete (deleting keeps posts/services, removes pivots) |
 | `GET\|PUT /admin/settings`    | Admin       | List/update approved website settings (`config/settings.php`) |
 | `GET\|POST /admin/navigation` | Admin       | List/create navigation items |
@@ -232,7 +274,7 @@ cd frontend; npm run lint; npm run build
 
 ```text
 pathway/
-├── backend/    Laravel API (monolith)
-├── frontend/   Next.js (src/ App Router)
-└── docs/
+├── backend/    Laravel 13 API (api/v1, Sanctum, MySQL; SQLite in-memory tests)
+├── frontend/   Next.js 16 public website + CMS dashboard (src/ App Router)
+└── docs/       Project documentation (e.g. frontend image licences)
 ```

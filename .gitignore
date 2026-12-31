@@ -16,6 +16,9 @@
 
 # Generated local data and logs
 **/*.sqlite
+**/*.sqlite3
+*.sql
+*.dump
 *.log
 **/.phpunit.result.cache
 **/.phpunit.cache/

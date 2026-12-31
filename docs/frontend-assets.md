@@ -6,7 +6,7 @@ Local photographs used by the public frontend. All images are stored in
 
 ## hero-consultant.jpg
 
-- **Use:** Homepage hero portrait (`frontend/src/app/page.js`).
+- **Use:** Homepage hero portrait (`frontend/src/app/(public)/page.js`).
 - **Description:** Woman in professional attire working on a laptop in a
   modern office (vertical crop).
 - **Source:** https://commons.wikimedia.org/wiki/File:Woman_working_on_laptop_indoors_in_a_modern_office.jpg
@@ -30,7 +30,7 @@ Local photographs used by the public frontend. All images are stored in
 
 ## about-portrait.jpg
 
-- **Use:** About page hero portrait (`frontend/src/app/about/page.js`).
+- **Use:** About page hero portrait (`frontend/src/app/(public)/about/page.js`).
 - **Description:** Woman in a black blazer holding a closed laptop in a
   warm office setting (vertical crop, face cropped by the photographer).
 - **Source:** https://commons.wikimedia.org/wiki/File:Woman_holding_a_laptop_in_her_office.jpg
