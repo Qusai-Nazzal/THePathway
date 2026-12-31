@@ -168,8 +168,10 @@ export default async function DashboardOverviewPage() {
             icon="inquiry"
             context={
               inquiries.new > 0
-                ? "Awaiting your response"
-                : "No new messages"
+                ? `Awaiting your response${inquiries.in_progress > 0 ? ` · ${inquiries.in_progress} in progress` : ""}`
+                : inquiries.in_progress > 0
+                  ? `${inquiries.in_progress} in progress`
+                  : "No new messages"
             }
             variant="pending"
           />
@@ -320,9 +322,9 @@ export default async function DashboardOverviewPage() {
           </li>
         </ul>
         <p className="mt-5 border-t border-stone pt-5 text-xs leading-relaxed text-muted">
-          Inquiries and website settings are implemented in
-          later phases. Until then, they appear as upcoming throughout the
-          dashboard. Pages, posts, categories, services and media are available now
+          Website settings are implemented in a later
+          phase. Until then, they appear as upcoming throughout the
+          dashboard. Pages, posts, categories, services, media and inquiries are available now
           from the sidebar.
         </p>
       </section>

@@ -21,6 +21,7 @@ class ListInquiriesRequest extends FormRequest
             'page' => ['nullable', 'integer', 'min:1'],
             'per_page' => ['nullable', 'integer', 'min:1'],
             'status' => ['nullable', 'string', Rule::in(['new', 'in_progress', 'responded', 'archived'])],
+            'search' => ['nullable', 'string', 'max:255'],
         ];
     }
 }

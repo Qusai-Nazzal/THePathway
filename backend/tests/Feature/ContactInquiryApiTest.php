@@ -208,6 +208,84 @@ class ContactInquiryApiTest extends TestCase
         $this->assertTrue($fresh->handled_at->greaterThanOrEqualTo($before->copy()->startOfSecond()));
     }
 
+    public function test_inquiry_listing_searches_name_email_subject_but_not_message_and_omits_details(): void
+    {
+        $editor = $this->createUser();
+        $headers = $this->bearerHeaders($editor);
+
+        $this->createInquiry([
+            'name' => 'Alice Booker',
+            'email' => 'alice@example.com',
+            'subject' => 'Coaching plans',
+            'message' => str_repeat('padding ', 40).'unicorns appear only deep in the message body',
+            'admin_notes' => 'internal-only-note',
+        ]);
+        $this->createInquiry([
+            'name' => 'Bob Stone',
+            'email' => 'bob@example.com',
+            'subject' => 'Team workshop',
+            'message' => 'Another message.',
+        ]);
+
+        $response = $this->withHeaders($headers)
+            ->getJson('/api/v1/admin/inquiries?search=Alice');
+
+        $response->assertOk()->assertJsonPath('meta.total', 1);
+
+        $item = $response->json('data.0');
+        $this->assertArrayNotHasKey('message', $item);
+        $this->assertArrayNotHasKey('admin_notes', $item);
+        $this->assertStringEndsWith('...', $item['message_preview']);
+        $this->assertStringNotContainsString('unicorns', $response->getContent());
+
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/admin/inquiries?search=bob@example.com')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1);
+
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/admin/inquiries?search=workshop')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1);
+
+        // Message contents are not searched.
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/admin/inquiries?search=unicorns')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 0);
+    }
+
+    public function test_editor_can_delete_inquiry_and_admin_can_view_notes_privately(): void
+    {
+        $editor = $this->createUser();
+        $admin = $this->createUser(User::ROLE_ADMIN, 'admin@example.com');
+        $inquiry = $this->createInquiry(['admin_notes' => 'Called the client.']);
+
+        $this->withHeaders($this->bearerHeaders($admin))
+            ->getJson("/api/v1/admin/inquiries/{$inquiry->id}")
+            ->assertOk()
+            ->assertJsonPath('data.admin_notes', 'Called the client.');
+
+        $this->app['auth']->forgetGuards();
+
+        $this->withHeaders($this->bearerHeaders($editor))
+            ->deleteJson("/api/v1/admin/inquiries/{$inquiry->id}")
+            ->assertOk()
+            ->assertJsonPath('success', true);
+
+        $this->assertDatabaseMissing('inquiries', ['id' => $inquiry->id]);
+    }
+
+    public function test_unauthenticated_inquiry_deletion_is_rejected(): void
+    {
+        $inquiry = $this->createInquiry();
+
+        $this->deleteJson("/api/v1/admin/inquiries/{$inquiry->id}")
+            ->assertStatus(401);
+
+        $this->assertDatabaseHas('inquiries', ['id' => $inquiry->id]);
+    }
+
     public function test_update_inquiry_validation_and_missing_inquiry(): void
     {
         $editor = $this->createUser();

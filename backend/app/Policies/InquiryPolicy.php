@@ -21,4 +21,9 @@ class InquiryPolicy
     {
         return $user->can('inquiries.update');
     }
+
+    public function delete(User $user, Inquiry $inquiry): bool
+    {
+        return $user->can('inquiries.update');
+    }
 }

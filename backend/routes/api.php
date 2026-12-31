@@ -56,6 +56,7 @@ Route::middleware('auth:sanctum')
         Route::get('/inquiries', [AdminInquiryController::class, 'index'])->name('admin.inquiries.index');
         Route::get('/inquiries/{inquiry}', [AdminInquiryController::class, 'show'])->name('admin.inquiries.show');
         Route::patch('/inquiries/{inquiry}', [AdminInquiryController::class, 'update'])->name('admin.inquiries.update');
+        Route::delete('/inquiries/{inquiry}', [AdminInquiryController::class, 'destroy'])->name('admin.inquiries.destroy');
     });
 
 // Admin-only website configuration routes.

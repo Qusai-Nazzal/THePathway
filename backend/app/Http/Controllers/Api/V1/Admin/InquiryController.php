@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ListInquiriesRequest;
 use App\Http\Requests\UpdateInquiryRequest;
 use App\Http\Resources\InquiryResource;
+use App\Http\Resources\InquirySummaryResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Inquiry;
 use Illuminate\Database\Eloquent\Builder;
@@ -28,13 +29,22 @@ class InquiryController extends Controller
             : self::DEFAULT_PER_PAGE;
 
         $inquiries = Inquiry::query()
-            ->with('handler')
             ->when($filters['status'] ?? null, fn (Builder $query, string $status): Builder => $query->where('status', $status))
+            ->when($filters['search'] ?? null, function (Builder $query, string $search): Builder {
+                $term = '%'.addcslashes($search, '%_\\').'%';
+
+                return $query->where(function (Builder $query) use ($term): Builder {
+                    return $query
+                        ->where('name', 'like', $term)
+                        ->orWhere('email', 'like', $term)
+                        ->orWhere('subject', 'like', $term);
+                });
+            })
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate($perPage);
 
-        return ApiResponse::success(InquiryResource::collection($inquiries->items()), meta: [
+        return ApiResponse::success(InquirySummaryResource::collection($inquiries->items()), meta: [
             'current_page' => $inquiries->currentPage(),
             'per_page' => $inquiries->perPage(),
             'total' => $inquiries->total(),
@@ -59,5 +69,14 @@ class InquiryController extends Controller
         ]));
 
         return ApiResponse::success(new InquiryResource($inquiry->fresh()->load('handler')), 'Inquiry updated successfully.');
+    }
+
+    public function destroy(Inquiry $inquiry): JsonResponse
+    {
+        Gate::authorize('delete', $inquiry);
+
+        $inquiry->delete();
+
+        return ApiResponse::success([], 'Inquiry deleted successfully.');
     }
 }

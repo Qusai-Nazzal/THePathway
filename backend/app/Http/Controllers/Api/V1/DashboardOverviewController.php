@@ -44,6 +44,8 @@ class DashboardOverviewController extends Controller
 
         $inquiries = [
             'new' => Inquiry::where('status', 'new')->count(),
+            'in_progress' => Inquiry::where('status', 'in_progress')->count(),
+            'responded' => Inquiry::where('status', 'responded')->count(),
         ];
 
         return ApiResponse::success([
