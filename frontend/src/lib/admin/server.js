@@ -93,6 +93,20 @@ export const INSIGHTS_REVALIDATE_PATHS = ["/insights", ["/insights/[slug]", "pag
 
 export const SERVICES_REVALIDATE_PATHS = ["/services", ["/services/[slug]", "page"]];
 
+// Public chrome (header/footer/settings) renders on every public page, so
+// settings/navigation changes revalidate the public route set.
+export const PUBLIC_SITE_REVALIDATE_PATHS = [
+  "/",
+  "/about",
+  "/contact",
+  "/privacy",
+  "/terms",
+  "/services",
+  "/insights",
+  ["/insights/[slug]", "page"],
+  ["/services/[slug]", "page"],
+];
+
 /**
  * Load all categories for selectors (editor assignment + listing filter).
  * Server-only: uses the HttpOnly cookie via authedApiRequest semantics here

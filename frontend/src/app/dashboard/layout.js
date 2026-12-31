@@ -20,9 +20,10 @@ function buildNavItems(user) {
     { label: "Services", href: "/dashboard/services", icon: "service", group: "Content" },
     { label: "Media", href: "/dashboard/media", icon: "media" },
     { label: "Inquiries", href: "/dashboard/inquiries", icon: "inquiries" },
-    { label: "Website", href: null, icon: "website" },
+    { label: "Settings", href: "/dashboard/settings", icon: "settings" },
+    { label: "Navigation", href: "/dashboard/navigation", icon: "navigation" },
     ...(isAdmin
-      ? [{ label: "Users", href: null, icon: "users" }]
+      ? [{ label: "Users", href: "/dashboard/users", icon: "users" }]
       : []),
   ];
 }

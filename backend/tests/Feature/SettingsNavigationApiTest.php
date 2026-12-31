@@ -102,6 +102,35 @@ class SettingsNavigationApiTest extends TestCase
 
     }
 
+    public function test_admin_navigation_listing_filters_by_location(): void
+    {
+        $admin = $this->createUser(User::ROLE_ADMIN, 'admin@example.com');
+        $headers = $this->bearerHeaders($admin);
+
+        foreach ([
+            ['label' => 'Home', 'url' => '/', 'location' => 'header'],
+            ['label' => 'Privacy', 'url' => '/privacy', 'location' => 'footer'],
+            ['label' => 'Terms', 'url' => '/terms', 'location' => 'footer'],
+        ] as $payload) {
+            $this->withHeaders($headers)->postJson('/api/v1/admin/navigation', $payload)->assertStatus(201);
+        }
+
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/admin/navigation?location=footer')
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.label', 'Privacy');
+
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/admin/navigation')
+            ->assertOk()
+            ->assertJsonCount(3, 'data');
+
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/admin/navigation?location=sidebar')
+            ->assertStatus(422);
+    }
+
     public function test_settings_and_navigation_management_require_authentication(): void
     {
         $this->getJson('/api/v1/admin/settings')->assertStatus(401);

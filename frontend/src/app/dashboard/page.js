@@ -269,16 +269,29 @@ export default async function DashboardOverviewPage() {
                 : "Create and edit website pages"}
             </span>
           </Link>
-          <span
-            aria-disabled="true"
-            className="flex flex-col items-start gap-2 rounded-[2px] border border-stone/40 bg-stone/5 p-5 cursor-not-allowed text-muted"
-          >
-            <span>Administration</span>
-            <span className="font-serif text-lg text-stone">Media · Inquiries · Website</span>
-            <span className="mt-1 inline-flex items-center gap-1 rounded-[2px] border border-stone/30 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
-              Coming in a later phase
+          {user?.role === "admin" ? (
+            <Link
+              href="/dashboard/settings"
+              className="flex flex-col items-start gap-2 rounded-[2px] border border-stone p-5 hover:border-copper hover:bg-copper/5 transition-colors"
+            >
+              <span className="text-muted">Administration</span>
+              <span className="font-serif text-lg text-navy">Website settings</span>
+              <span className="mt-1 text-sm leading-relaxed text-muted">
+                Identity, contact details, navigation and team accounts
+              </span>
+            </Link>
+          ) : (
+            <span
+              aria-disabled="true"
+              className="flex flex-col items-start gap-2 rounded-[2px] border border-stone/40 bg-stone/5 p-5 cursor-not-allowed text-muted"
+            >
+              <span>Administration</span>
+              <span className="font-serif text-lg text-stone">Settings · Navigation · Users</span>
+              <span className="mt-1 inline-flex items-center gap-1 rounded-[2px] border border-stone/30 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
+                Administrators only
+              </span>
             </span>
-          </span>
+          )}
         </div>
       </section>
 
@@ -322,10 +335,8 @@ export default async function DashboardOverviewPage() {
           </li>
         </ul>
         <p className="mt-5 border-t border-stone pt-5 text-xs leading-relaxed text-muted">
-          Website settings are implemented in a later
-          phase. Until then, they appear as upcoming throughout the
-          dashboard. Pages, posts, categories, services, media and inquiries are available now
-          from the sidebar.
+          All CMS modules are available now from the sidebar. Website settings,
+          navigation and user accounts are administrators only.
         </p>
       </section>
     </Container>

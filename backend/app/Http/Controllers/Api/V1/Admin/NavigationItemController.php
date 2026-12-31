@@ -3,18 +3,21 @@
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ListNavigationItemsRequest;
 use App\Http\Requests\StoreNavigationItemRequest;
 use App\Http\Requests\UpdateNavigationItemRequest;
 use App\Http\Resources\NavigationItemResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\NavigationItem;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 
 class NavigationItemController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(ListNavigationItemsRequest $request): JsonResponse
     {
         $items = NavigationItem::query()
+            ->when($request->validated('location'), fn (Builder $query, string $location): Builder => $query->where('location', $location))
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get();
