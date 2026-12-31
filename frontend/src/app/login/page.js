@@ -4,6 +4,11 @@ import AuthenticatedRedirect from "@/components/auth/AuthenticatedRedirect";
 import { safeNextPath } from "@/lib/auth/constants";
 import { getSessionUser } from "@/lib/auth/server";
 
+// This page reads `searchParams` (?next=) and the auth cookie (via
+// getSessionUser), so it must render at request time rather than as part
+// of the prerendered instant shell (Next.js Cache Components).
+export const instant = false;
+
 export default async function LoginPage({ searchParams }) {
   const params = await searchParams;
   const nextPath = safeNextPath(params?.next);
