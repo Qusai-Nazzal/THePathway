@@ -8,6 +8,7 @@ import { canArchive, canPublish, slugifyTitle } from "@/lib/admin/pages";
 import ConfirmDialog from "./ConfirmDialog";
 import RichTextEditor from "./RichTextEditor";
 import StatusBadge from "./StatusBadge";
+import { useUnsavedChangesGuard } from "./useUnsavedChangesGuard";
 
 function emptyValues() {
   return {
@@ -60,7 +61,6 @@ export default function PageEditor({ page = null, abilities = [] }) {
   const [notice, setNotice] = useState("");
   const [submitting, setSubmitting] = useState("");
   const [confirmAction, setConfirmAction] = useState(null);
-  const [pendingHref, setPendingHref] = useState(null);
   const submittingRef = useRef(false);
 
   const isEdit = Boolean(page);
@@ -68,7 +68,9 @@ export default function PageEditor({ page = null, abilities = [] }) {
   const isAdminArchive = canArchive(abilities);
 
   const snapshot = useMemo(() => JSON.stringify(values), [values]);
-  const isDirty = snapshot !== baseline && !notice.startsWith("Saved");
+  const isDirty = snapshot !== baseline;
+  const { pendingHref, requestLeave, confirmLeave, cancelLeave } =
+    useUnsavedChangesGuard(isDirty);
 
   function updateField(field, value) {
     setValues((current) => {
@@ -85,55 +87,6 @@ export default function PageEditor({ page = null, abilities = [] }) {
       setFieldErrors((current) => ({ ...current, [field]: undefined }));
     }
   }
-
-  // Browser-level unsaved-changes warning.
-  const dirtyRef = useRef(isDirty);
-
-  useEffect(() => {
-    dirtyRef.current = isDirty;
-  }, [isDirty]);
-
-  useEffect(() => {
-    function handleBeforeUnload(event) {
-      if (dirtyRef.current) {
-        event.preventDefault();
-        event.returnValue = "";
-      }
-    }
-
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, []);
-
-  // In-app navigation guard: intercept internal link clicks while dirty.
-  useEffect(() => {
-    function handleClick(event) {
-      if (!dirtyRef.current || submittingRef.current) {
-        return;
-      }
-
-      const anchor = event.target.closest?.("a[href]");
-      if (!anchor) {
-        return;
-      }
-
-      const href = anchor.getAttribute("href");
-      if (!href || !href.startsWith("/") || href.startsWith("//")) {
-        return;
-      }
-
-      const url = new URL(href, window.location.origin);
-      if (url.pathname === window.location.pathname && url.search === window.location.search) {
-        return;
-      }
-
-      event.preventDefault();
-      setPendingHref(href);
-    }
-
-    document.addEventListener("click", handleClick, true);
-    return () => document.removeEventListener("click", handleClick, true);
-  }, []);
 
   function failFromResponse(status, payload, fallback) {
     if (status === 401) {
@@ -616,9 +569,8 @@ export default function PageEditor({ page = null, abilities = [] }) {
                 <Link
                   href="/dashboard/pages"
                   onClick={(event) => {
-                    if (isDirty) {
+                    if (requestLeave("/dashboard/pages")) {
                       event.preventDefault();
-                      setPendingHref("/dashboard/pages");
                     }
                   }}
                   className="inline-flex w-full items-center justify-center rounded-[2px] border border-stone px-5 py-3 font-medium text-navy transition-colors hover:border-copper hover:bg-copper/10"
@@ -678,15 +630,13 @@ export default function PageEditor({ page = null, abilities = [] }) {
         destructive
         busy={false}
         onConfirm={() => {
-          const href = pendingHref;
-          setPendingHref(null);
+          const href = confirmLeave();
           setBaseline(snapshot);
-          dirtyRef.current = false;
           if (href) {
             router.push(href);
           }
         }}
-        onCancel={() => setPendingHref(null)}
+        onCancel={cancelLeave}
       />
     </div>
   );

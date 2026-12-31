@@ -15,7 +15,8 @@ function buildNavItems(user) {
   return [
     { label: "Overview", href: "/dashboard", icon: "overview" },
     { label: "Pages", href: "/dashboard/pages", icon: "page", group: "Content" },
-    { label: "Posts", href: null, icon: "article", group: "Content" },
+    { label: "Posts", href: "/dashboard/posts", icon: "article", group: "Content" },
+    { label: "Categories", href: "/dashboard/categories", icon: "categories", group: "Content" },
     { label: "Services", href: null, icon: "service", group: "Content" },
     { label: "Media", href: null, icon: "media" },
     { label: "Inquiries", href: null, icon: "inquiries" },

@@ -9,6 +9,7 @@ use App\Http\Requests\UpdateCategoryRequest;
 use App\Http\Resources\AdminCategoryResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Category;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
 
@@ -22,12 +23,18 @@ class CategoryController extends Controller
     {
         Gate::authorize('viewAny', Category::class);
 
-        $perPage = isset($request->validated()['per_page'])
-            ? min((int) $request->validated('per_page'), self::MAX_PER_PAGE)
+        $filters = $request->validated();
+        $perPage = isset($filters['per_page'])
+            ? min((int) $filters['per_page'], self::MAX_PER_PAGE)
             : self::DEFAULT_PER_PAGE;
 
         $categories = Category::query()
             ->withCount(['posts', 'services'])
+            ->when($filters['search'] ?? null, function (Builder $query, string $search): Builder {
+                $term = '%'.addcslashes($search, '%_\\').'%';
+
+                return $query->where('name', 'like', $term);
+            })
             ->orderBy('name')
             ->orderBy('id')
             ->paginate($perPage);

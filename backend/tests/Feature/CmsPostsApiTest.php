@@ -224,6 +224,56 @@ class CmsPostsApiTest extends TestCase
         $this->assertDatabaseHas('media', ['id' => $media->id]);
     }
 
+    public function test_admin_listing_searches_filters_by_category_and_paginates_without_body(): void
+    {
+        $editor = $this->createUser();
+        $headers = $this->bearerHeaders($editor);
+        $careers = Category::create(['name' => 'Careers', 'slug' => 'careers']);
+        $guides = Category::create(['name' => 'Guides', 'slug' => 'guides']);
+
+        $make = function (string $title, string $slug, string $status, ?Category $category = null) use ($editor) {
+            $post = Post::create([
+                'title' => $title, 'slug' => $slug, 'body' => '<p>Body.</p>',
+                'status' => $status, 'author_id' => $editor->id,
+                'published_at' => $status === 'published' ? now()->subDay() : null,
+            ]);
+
+            if ($category) {
+                $post->categories()->attach($category);
+            }
+
+            return $post;
+        };
+
+        $make('Career Strategy', 'career-strategy', 'published', $careers);
+        $make('Career Transitions', 'career-transitions', 'draft');
+        $make('Team Guides', 'team-guides', 'published', $guides);
+
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/admin/posts?search=Career')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 2)
+            ->assertJsonPath('data.0.body', null);
+
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/admin/posts?category=careers')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.categories.0.slug', 'careers');
+
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/admin/posts?status=draft')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1);
+
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/admin/posts?per_page=2&page=2')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 3)
+            ->assertJsonPath('meta.last_page', 2)
+            ->assertJsonCount(1, 'data');
+    }
+
     public function test_unauthenticated_admin_post_access_is_rejected(): void
     {
         $this->getJson('/api/v1/admin/posts')->assertStatus(401);

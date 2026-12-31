@@ -37,6 +37,12 @@ function Icon({ name, className }) {
         <path d="M3.5 13h17" />
       </>
     ),
+    categories: (
+      <>
+        <path d="M4 4h7l9 9-7 7-9-9z" />
+        <circle cx="8" cy="8" r="1.4" />
+      </>
+    ),
     media: (
       <>
         <rect x="3.5" y="5" width="17" height="14" rx="1.5" />
@@ -150,12 +156,17 @@ function SidebarNav({ items, pathname, onNavigate }) {
   return (
     <nav aria-label="Dashboard" className="flex-1 overflow-y-auto px-4 py-6">
       <ul className="space-y-1">
-        {items.map((item) =>
-          item.group ? (
-            <li key={item.label} className="pt-5 first:pt-0">
-              <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-ivory/45">
-                {item.group}
-              </p>
+        {items.map((item, index) => {
+          const isFirstOfGroup =
+            item.group && items[index - 1]?.group !== item.group;
+
+          return item.group ? (
+            <li key={item.label} className={isFirstOfGroup ? "pt-5 first:pt-0" : ""}>
+              {isFirstOfGroup ? (
+                <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-ivory/45">
+                  {item.group}
+                </p>
+              ) : null}
               {item.href ? (
                 <NavItem item={item} pathname={pathname} onNavigate={onNavigate} />
               ) : (
@@ -173,8 +184,8 @@ function SidebarNav({ items, pathname, onNavigate }) {
             <li key={item.label}>
               <NavItem item={item} pathname={pathname} onNavigate={onNavigate} />
             </li>
-          ),
-        )}
+          );
+        })}
       </ul>
     </nav>
   );

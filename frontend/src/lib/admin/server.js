@@ -6,14 +6,22 @@ import { getAuthToken, isSameOriginRequest, laravelRequest } from "@/lib/auth/se
 
 const PUBLIC_REVALIDATE_PATHS = ["/about", "/dashboard/pages"];
 
-function revalidatePublicPages() {
-  for (const path of PUBLIC_REVALIDATE_PATHS) {
+function revalidatePaths(paths) {
+  for (const entry of paths) {
     try {
-      revalidatePath(path);
+      if (Array.isArray(entry)) {
+        revalidatePath(entry[0], entry[1]);
+      } else {
+        revalidatePath(entry);
+      }
     } catch {
       // Revalidation is best-effort; the API write already succeeded.
     }
   }
+}
+
+function revalidatePublicPages() {
+  revalidatePaths(PUBLIC_REVALIDATE_PATHS);
 }
 
 /**
@@ -49,6 +57,72 @@ export async function proxyPageRequest(request, { method, path, body, revalidate
 
 export function isSameOrigin(request) {
   return isSameOriginRequest(request);
+}
+
+/**
+ * Generic CMS proxy used by Posts and Categories. `revalidate` is a list of
+ * public/dashboard paths to revalidate after a successful write.
+ */
+export async function proxyCmsRequest(request, { method, path, body, revalidate = [] }) {
+  const { status, payload } = await laravelRequest(path, {
+    method,
+    body,
+    token: await getAuthToken(),
+  });
+
+  if (status === 0) {
+    return Response.json(
+      { success: false, message: "The Pathway service is unavailable. Please try again shortly.", errors: {} },
+      { status: 502 },
+    );
+  }
+
+  const succeeded = status >= 200 && status < 300 && payload?.success !== false;
+
+  if (succeeded && revalidate.length > 0) {
+    revalidatePaths(revalidate);
+  }
+
+  return Response.json(
+    payload ?? { success: false, message: "Unexpected response from the Pathway service.", errors: {} },
+    { status },
+  );
+}
+
+export const INSIGHTS_REVALIDATE_PATHS = ["/insights", ["/insights/[slug]", "page"]];
+
+/**
+ * Load all categories for selectors (editor assignment + listing filter).
+ * Server-only: uses the HttpOnly cookie via authedApiRequest semantics here
+ * through laravelRequest. Returns [] on any failure; callers distinguish
+ * "no categories" (empty list with ok status) via `status`.
+ */
+export async function fetchAllCategories() {
+  const categories = [];
+  let page = 1;
+
+  // Categories are a small editorial taxonomy; cap defensively at 10 pages
+  // of 50 (500 categories) to avoid unbounded loops.
+  for (let attempt = 0; attempt < 10; attempt += 1) {
+    const { status, payload } = await laravelRequest(
+      `/admin/categories?page=${page}&per_page=50`,
+      { token: await getAuthToken() },
+    );
+
+    if (status !== 200 || !payload?.success || !Array.isArray(payload.data)) {
+      return { status, categories };
+    }
+
+    categories.push(...payload.data);
+
+    const lastPage = payload.meta?.last_page ?? page;
+    if (page >= lastPage) {
+      break;
+    }
+    page += 1;
+  }
+
+  return { status: 200, categories };
 }
 
 export function originForbidden() {

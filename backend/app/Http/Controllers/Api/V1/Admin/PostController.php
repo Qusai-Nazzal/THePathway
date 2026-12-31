@@ -30,13 +30,22 @@ class PostController extends Controller
             : self::DEFAULT_PER_PAGE;
 
         $posts = Post::query()
+            ->select([
+                'id', 'title', 'slug', 'excerpt', 'featured_image_id', 'author_id',
+                'seo_title', 'seo_description', 'status', 'published_at',
+                'created_at', 'updated_at',
+            ])
             ->with(['author', 'featuredImage', 'categories'])
             ->when($filters['status'] ?? null, fn (Builder $query, string $status): Builder => $query->where('status', $status))
             ->when($filters['category'] ?? null, fn (Builder $query, string $category): Builder => $query->whereHas(
                 'categories',
                 fn (Builder $categoryQuery): Builder => $categoryQuery->where('slug', $category)
             ))
-            ->when($filters['search'] ?? null, fn (Builder $query, string $search): Builder => $query->where('title', 'like', "%{$search}%"))
+            ->when($filters['search'] ?? null, function (Builder $query, string $search): Builder {
+                $term = '%'.addcslashes($search, '%_\\').'%';
+
+                return $query->where('title', 'like', $term);
+            })
             ->orderByDesc('updated_at')
             ->orderByDesc('id')
             ->paginate($perPage);

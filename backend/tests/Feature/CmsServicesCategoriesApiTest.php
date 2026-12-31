@@ -209,6 +209,35 @@ class CmsServicesCategoriesApiTest extends TestCase
         $this->assertDatabaseCount('category_post', 0);
     }
 
+    public function test_category_listing_searches_by_name_and_paginates(): void
+    {
+        $editor = $this->createUser();
+        $headers = $this->bearerHeaders($editor);
+
+        Category::create(['name' => 'Career Strategy', 'slug' => 'career-strategy']);
+        Category::create(['name' => 'Career Transitions', 'slug' => 'career-transitions']);
+        Category::create(['name' => 'Team Coaching', 'slug' => 'team-coaching']);
+
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/admin/categories?search=Career')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 2)
+            ->assertJsonPath('data.0.posts_count', 0);
+
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/admin/categories?search=career')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 2);
+
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/admin/categories?per_page=2&page=2')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 3)
+            ->assertJsonPath('meta.current_page', 2)
+            ->assertJsonPath('meta.last_page', 2)
+            ->assertJsonCount(1, 'data');
+    }
+
     public function test_unauthenticated_admin_service_and_category_access_is_rejected(): void
     {
         $this->getJson('/api/v1/admin/services')->assertStatus(401);
