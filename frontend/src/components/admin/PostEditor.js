@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { cn, formatDate } from "@/lib/utils";
 import { canArchive, canPublish, slugifyTitle } from "@/lib/admin/pages";
+import { AI_PREFILL_KEY, canUseAi } from "@/lib/admin/ai";
 import { publicPostHref } from "@/lib/admin/posts";
 import ConfirmDialog from "./ConfirmDialog";
 import CategorySelector from "./CategorySelector";
@@ -69,11 +70,17 @@ function categoryErrorMessage(errors) {
   return messages[0] ?? null;
 }
 
-export default function PostEditor({ post = null, categories = [], abilities = [] }) {
+export default function PostEditor({ post = null, categories = [], abilities = [], initialValues = null }) {
   const router = useRouter();
-  const [values, setValues] = useState(() => valuesFromPost(post));
+  const [values, setValues] = useState(() => {
+    const base = valuesFromPost(post);
+    if (!post && initialValues) {
+      return { ...base, ...initialValues };
+    }
+    return base;
+  });
   const [baseline, setBaseline] = useState(() => JSON.stringify(valuesFromPost(post)));
-  const [slugTouched, setSlugTouched] = useState(Boolean(post));
+  const [slugTouched, setSlugTouched] = useState(Boolean(post) || Boolean(initialValues?.slug));
   const [fieldErrors, setFieldErrors] = useState({});
   const [generalError, setGeneralError] = useState("");
   const [notice, setNotice] = useState("");
@@ -285,6 +292,22 @@ export default function PostEditor({ post = null, categories = [], abilities = [
       submittingRef.current = false;
       setSubmitting("");
     }
+  }
+
+  function openAssistant(operation) {
+    try {
+      sessionStorage.setItem(
+        AI_PREFILL_KEY,
+        JSON.stringify({
+          operation,
+          content: values.body ?? "",
+          title: values.title ?? "",
+        }),
+      );
+    } catch {
+      // Prefill is a convenience; the assistant still works without it.
+    }
+    router.push("/dashboard/ai-assistant");
   }
 
   const busy = submitting !== "";
@@ -666,6 +689,33 @@ export default function PostEditor({ post = null, categories = [], abilities = [
           </aside>
         </div>
       </form>
+
+      {canUseAi(abilities) ? (
+        <section aria-labelledby="ai-assistance-heading" className="mt-10 border border-stone bg-white/60 p-6">
+          <h2 id="ai-assistance-heading" className="font-serif text-xl text-navy">
+            AI assistance
+          </h2>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
+            Open the AI Content Assistant with this article&rsquo;s content prefilled. Results are suggestions only — nothing here changes this article until you edit and save it yourself.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => openAssistant("improve")}
+              className="rounded-[2px] border border-navy/30 px-4 py-2.5 font-medium text-navy transition-colors hover:border-copper hover:bg-copper/10"
+            >
+              Improve with AI
+            </button>
+            <button
+              type="button"
+              onClick={() => openAssistant("seo_metadata")}
+              className="rounded-[2px] border border-navy/30 px-4 py-2.5 font-medium text-navy transition-colors hover:border-copper hover:bg-copper/10"
+            >
+              Generate SEO with AI
+            </button>
+          </div>
+        </section>
+      ) : null}
 
       {isEdit ? (
         <section aria-labelledby="danger-heading" className="mt-10 border border-error/40 bg-error/5 p-6">

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\AiAssistantController;
 use App\Http\Controllers\Api\V1\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Api\V1\Admin\InquiryController as AdminInquiryController;
 use App\Http\Controllers\Api\V1\Admin\MediaController as AdminMediaController;
@@ -118,6 +119,14 @@ Route::middleware('auth:sanctum')
         Route::get('/categories/{category}', [AdminCategoryController::class, 'show'])->name('admin.categories.show');
         Route::put('/categories/{category}', [AdminCategoryController::class, 'update'])->name('admin.categories.update');
         Route::delete('/categories/{category}', [AdminCategoryController::class, 'destroy'])->name('admin.categories.destroy');
+    });
+
+// Admin-only AI assistant routes.
+Route::middleware(['auth:sanctum', 'can:ai.use', 'throttle:ai'])
+    ->prefix('admin/ai')
+    ->group(function (): void {
+        Route::get('/status', [AiAssistantController::class, 'status'])->name('admin.ai.status');
+        Route::post('/generate', [AiAssistantController::class, 'generate'])->name('admin.ai.generate');
     });
 
 // Admin-only routes.

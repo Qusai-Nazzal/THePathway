@@ -29,6 +29,7 @@ class AuthController extends Controller
         'users.manage',
         'settings.manage',
         'navigation.manage',
+        'ai.use',
     ];
 
     public function login(LoginRequest $request): JsonResponse

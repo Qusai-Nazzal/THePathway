@@ -25,6 +25,7 @@ function buildNavItems(user) {
           { label: "Settings", href: "/dashboard/settings", icon: "settings" },
           { label: "Navigation", href: "/dashboard/navigation", icon: "navigation" },
           { label: "Users", href: "/dashboard/users", icon: "users" },
+          { label: "AI Assistant", href: "/dashboard/ai-assistant", icon: "sparkles" },
         ]
       : []),
   ];

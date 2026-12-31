@@ -45,6 +45,7 @@ not part of this codebase yet.
 | 4.8 | Website Settings & Navigation management | Done |
 | 4.9 | User management | Done |
 | 4.10 | CMS integration & quality audit | Done |
+| 5.1–5.5 | AI Content Assistant (provider, generation, rewriting, SEO, post integration) | Done |
 
 This is a working codebase under active development, not a production release.
 There is no licence file in the repository yet; a licence should be chosen by
@@ -266,6 +267,42 @@ Header/footer navigation and public settings are fetched from Laravel with
 graceful fallbacks when the API is unavailable or returns no items. The
 frontend has no test runner yet; verify with `npm run lint` and
 `npm run build` (see "Verification" below).
+
+## AI Content Assistant
+
+The dashboard includes an administrator-only AI assistant (`/dashboard/ai-assistant`)
+for drafting and refining Insights articles. It is an editorial tool, not a
+chatbot: generation produces a reviewable draft that is only saved when an
+administrator continues into the post editor and saves it as an unpublished draft.
+Nothing is ever published automatically.
+
+**Architecture:** browser → Next.js route handlers (HttpOnly cookie) →
+Laravel `AiAssistantController` → `AiAssistantService` (prompt construction,
+structured-output validation, HTML sanitization) → `AiProvider` interface →
+`OpenAiCompatibleProvider` (Laravel HTTP client). To support another provider,
+implement `AiProvider` and bind it in `AppServiceProvider`; the editorial
+workflow does not change.
+
+**Configuration** (server environment only — never commit a real key):
+
+```ini
+AI_PROVIDER=openai-compatible
+AI_API_KEY=
+AI_BASE_URL=https://api.openai.com/v1
+AI_MODEL=gpt-4o-mini
+AI_TIMEOUT=60
+AI_MAX_OUTPUT_TOKENS=2000
+```
+
+With `AI_API_KEY` empty the assistant shows a clear "not configured" state and
+the rest of the CMS is unaffected. Generation is rate-limited (10 requests per
+minute per administrator), inputs are length-capped, provider errors are
+returned as safe application messages, and generated HTML is sanitized against
+the same allow-list used by the public website.
+
+**Operations:** generate article draft (title/excerpt/body/SEO as structured
+JSON), rewrite, improve, expand, summarize, and SEO metadata. Generated
+content must always be reviewed by an administrator before use.
 
 ## Verification
 

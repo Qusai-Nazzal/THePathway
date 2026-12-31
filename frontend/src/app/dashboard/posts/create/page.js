@@ -1,4 +1,4 @@
-import PostEditor from "@/components/admin/PostEditor";
+import PostCreateEntry from "@/components/admin/PostCreateEntry";
 import { fetchAllCategories } from "@/lib/admin/server";
 import { getSessionUser } from "@/lib/auth/server";
 
@@ -15,5 +15,5 @@ export default async function CreatePostPage() {
   ]);
   const abilities = session.status === "ok" ? session.abilities : [];
 
-  return <PostEditor post={null} categories={categories} abilities={abilities} />;
+  return <PostCreateEntry categories={categories} abilities={abilities} />;
 }
