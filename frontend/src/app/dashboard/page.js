@@ -320,10 +320,10 @@ export default async function DashboardOverviewPage() {
           </li>
         </ul>
         <p className="mt-5 border-t border-stone pt-5 text-xs leading-relaxed text-muted">
-          Services, media, inquiries and website settings are implemented in
+          Media, inquiries and website settings are implemented in
           later phases. Until then, they appear as upcoming throughout the
-          dashboard. Pages, posts and categories are available now from the
-          sidebar.
+          dashboard. Pages, posts, categories and services are available now
+          from the sidebar.
         </p>
       </section>
     </Container>

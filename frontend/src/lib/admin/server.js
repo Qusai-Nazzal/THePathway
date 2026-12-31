@@ -91,6 +91,8 @@ export async function proxyCmsRequest(request, { method, path, body, revalidate 
 
 export const INSIGHTS_REVALIDATE_PATHS = ["/insights", ["/insights/[slug]", "page"]];
 
+export const SERVICES_REVALIDATE_PATHS = ["/services", ["/services/[slug]", "page"]];
+
 /**
  * Load all categories for selectors (editor assignment + listing filter).
  * Server-only: uses the HttpOnly cookie via authedApiRequest semantics here

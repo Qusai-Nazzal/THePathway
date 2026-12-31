@@ -7,6 +7,7 @@ import { cn, formatDate } from "@/lib/utils";
 import { canArchive, canPublish, slugifyTitle } from "@/lib/admin/pages";
 import { publicPostHref } from "@/lib/admin/posts";
 import ConfirmDialog from "./ConfirmDialog";
+import CategorySelector from "./CategorySelector";
 import RichTextEditor from "./RichTextEditor";
 import StatusBadge from "./StatusBadge";
 import { useUnsavedChangesGuard } from "./useUnsavedChangesGuard";
@@ -94,13 +95,6 @@ export default function PostEditor({ post = null, categories = [], abilities = [
   const { pendingHref, requestLeave, confirmLeave, cancelLeave } =
     useUnsavedChangesGuard(isDirty);
 
-  const knownCategoryIds = useMemo(
-    () => new Set(categories.map((category) => category.id)),
-    [categories],
-  );
-  const unavailableSelected = values.category_ids.filter(
-    (id) => !knownCategoryIds.has(id),
-  );
   const categoryError = categoryErrorMessage(fieldErrors);
 
   function updateField(field, value) {
@@ -583,90 +577,15 @@ export default function PostEditor({ post = null, categories = [], abilities = [
               <h2 id="categories-heading" className="font-serif text-xl text-navy">
                 Categories
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted">
-                {values.category_ids.length === 0
-                  ? "No categories selected."
-                  : `${values.category_ids.length} selected`}
-              </p>
-
-              {unavailableSelected.length > 0 ? (
-                <ul className="mt-3 space-y-2" aria-label="Unavailable selected categories">
-                  {unavailableSelected.map((id) => (
-                    <li
-                      key={id}
-                      className="flex items-center justify-between gap-2 rounded-[2px] border border-warning/50 bg-warning/5 px-3 py-2 text-sm text-navy"
-                    >
-                      <span>
-                        Unavailable category <span className="text-muted">(no longer exists)</span>
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => toggleCategory(id)}
-                        className="font-medium text-error hover:underline"
-                        aria-label={`Remove unavailable category ${id}`}
-                      >
-                        Remove
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-
-              {categories.length === 0 ? (
-                <div className="mt-4 rounded-[2px] border border-dashed border-stone px-4 py-5 text-sm leading-relaxed text-muted">
-                  <p>No categories exist yet.</p>
-                  <Link
-                    href="/dashboard/categories/create"
-                    className="mt-2 inline-block font-medium text-navy underline decoration-copper decoration-2 underline-offset-4"
-                  >
-                    Create a category
-                  </Link>
-                </div>
-              ) : (
-                <fieldset className="mt-4">
-                  <legend className="sr-only">Assign categories</legend>
-                  <ul className="space-y-2">
-                    {categories.map((category) => {
-                      const checked = values.category_ids.includes(category.id);
-                      return (
-                        <li key={category.id}>
-                          <label
-                            className={cn(
-                              "flex cursor-pointer items-center gap-3 rounded-[2px] border px-3 py-2.5 text-sm transition-colors",
-                              checked
-                                ? "border-copper bg-copper/10 text-navy"
-                                : "border-stone bg-white text-navy/80 hover:border-copper/60",
-                            )}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onChange={() => toggleCategory(category.id)}
-                              aria-describedby={categoryError ? "post-categories-error" : undefined}
-                              className="h-4 w-4 shrink-0 accent-[#172b36]"
-                            />
-                            <span className="font-medium">{category.name}</span>
-                            <span className="ml-auto font-mono text-xs text-muted">/{category.slug}</span>
-                          </label>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </fieldset>
-              )}
-
-              {categoryError ? (
-                <p id="post-categories-error" role="alert" className="mt-3 text-sm text-error">
-                  {categoryError}
-                </p>
-              ) : null}
-
-              <Link
-                href="/dashboard/categories"
-                className="mt-4 inline-block text-sm font-medium text-navy underline decoration-copper decoration-2 underline-offset-4 hover:decoration-navy"
-              >
-                Manage categories
-              </Link>
+              <div className="mt-3">
+                <CategorySelector
+                  categories={categories}
+                  selectedIds={values.category_ids}
+                  onToggle={toggleCategory}
+                  error={categoryError}
+                  errorId="post-categories-error"
+                />
+              </div>
             </section>
 
             <section aria-labelledby="featured-image-heading" className="border border-stone bg-white/60 p-6">

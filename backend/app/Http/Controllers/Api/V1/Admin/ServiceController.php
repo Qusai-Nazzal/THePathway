@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ListAdminServicesRequest;
 use App\Http\Requests\StoreServiceRequest;
 use App\Http\Requests\UpdateServiceRequest;
+use App\Http\Requests\UpdateServiceVisibilityRequest;
 use App\Http\Resources\AdminServiceResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Service;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -23,12 +25,27 @@ class ServiceController extends Controller
     {
         Gate::authorize('viewAny', Service::class);
 
-        $perPage = isset($request->validated()['per_page'])
-            ? min((int) $request->validated('per_page'), self::MAX_PER_PAGE)
+        $filters = $request->validated();
+        $perPage = isset($filters['per_page'])
+            ? min((int) $filters['per_page'], self::MAX_PER_PAGE)
             : self::DEFAULT_PER_PAGE;
 
         $services = Service::query()
+            ->select([
+                'id', 'title', 'slug', 'excerpt', 'featured_image_id',
+                'seo_title', 'seo_description', 'is_visible', 'sort_order',
+                'created_at', 'updated_at',
+            ])
             ->with(['featuredImage', 'categories'])
+            ->when($filters['search'] ?? null, function (Builder $query, string $search): Builder {
+                $term = '%'.addcslashes($search, '%_\\').'%';
+
+                return $query->where('title', 'like', $term);
+            })
+            ->when(isset($filters['visible']), fn (Builder $query): Builder => $query->where(
+                'is_visible',
+                filter_var($filters['visible'], FILTER_VALIDATE_BOOLEAN)
+            ))
             ->orderBy('sort_order')
             ->orderBy('id')
             ->paginate($perPage);
@@ -84,6 +101,17 @@ class ServiceController extends Controller
         });
 
         return ApiResponse::success(new AdminServiceResource($service->fresh()->load(['featuredImage', 'categories'])), 'Service updated successfully.');
+    }
+
+    public function updateVisibility(UpdateServiceVisibilityRequest $request, Service $service): JsonResponse
+    {
+        Gate::authorize('update', $service);
+
+        $service->update([
+            'is_visible' => (bool) $request->validated('is_visible'),
+        ]);
+
+        return ApiResponse::success(new AdminServiceResource($service->fresh()->load(['featuredImage', 'categories'])), 'Service visibility updated successfully.');
     }
 
     public function destroy(Service $service): JsonResponse

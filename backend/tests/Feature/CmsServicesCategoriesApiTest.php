@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
+use App\Models\Media;
 use App\Models\Post;
 use App\Models\Service;
 use App\Models\User;
@@ -236,6 +237,112 @@ class CmsServicesCategoriesApiTest extends TestCase
             ->assertJsonPath('meta.current_page', 2)
             ->assertJsonPath('meta.last_page', 2)
             ->assertJsonCount(1, 'data');
+    }
+
+    public function test_admin_listing_searches_filters_by_visibility_and_paginates_without_body(): void
+    {
+        $editor = $this->createUser();
+        $headers = $this->bearerHeaders($editor);
+
+        Service::create([
+            'title' => 'Career Strategy', 'slug' => 'career-strategy', 'body' => '<p>Body.</p>',
+            'is_visible' => true, 'sort_order' => 2,
+        ]);
+        Service::create([
+            'title' => 'Career Transitions', 'slug' => 'career-transitions', 'body' => '<p>Body.</p>',
+            'is_visible' => false, 'sort_order' => 1,
+        ]);
+        Service::create([
+            'title' => 'Team Coaching', 'slug' => 'team-coaching', 'body' => '<p>Body.</p>',
+            'is_visible' => true, 'sort_order' => 3,
+        ]);
+
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/admin/services?search=Career')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 2)
+            ->assertJsonPath('data.0.body', null);
+
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/admin/services?visible=0')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.slug', 'career-transitions');
+
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/admin/services?visible=1')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 2);
+
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/admin/services?per_page=2&page=2')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 3)
+            ->assertJsonPath('meta.last_page', 2)
+            ->assertJsonCount(1, 'data');
+    }
+
+    public function test_editor_can_toggle_service_visibility_via_dedicated_endpoint(): void
+    {
+        $editor = $this->createUser();
+        $service = Service::create([
+            'title' => 'Coaching', 'slug' => 'coaching', 'body' => '<p>Body.</p>',
+            'is_visible' => true,
+        ]);
+        $headers = $this->bearerHeaders($editor);
+
+        $this->getJson('/api/v1/services/coaching')->assertOk();
+
+        $this->withHeaders($headers)
+            ->postJson("/api/v1/admin/services/{$service->id}/visibility", ['is_visible' => false])
+            ->assertOk()
+            ->assertJsonPath('data.is_visible', false)
+            ->assertJsonPath('data.title', 'Coaching');
+
+        $this->getJson('/api/v1/services/coaching')->assertStatus(404);
+
+        $this->withHeaders($headers)
+            ->postJson("/api/v1/admin/services/{$service->id}/visibility", ['is_visible' => true])
+            ->assertOk()
+            ->assertJsonPath('data.is_visible', true);
+
+        $this->getJson('/api/v1/services/coaching')->assertOk();
+
+        $this->withHeaders($headers)
+            ->postJson("/api/v1/admin/services/{$service->id}/visibility", [])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('is_visible');
+
+    }
+
+    public function test_unauthenticated_service_visibility_update_is_rejected(): void
+    {
+        $this->postJson('/api/v1/admin/services/1/visibility', ['is_visible' => false])
+            ->assertStatus(401);
+    }
+
+    public function test_update_without_featured_image_preserves_existing_reference(): void
+    {
+        $editor = $this->createUser();
+        $headers = $this->bearerHeaders($editor);
+        $media = Media::create([
+            'disk' => 'public', 'path' => 'media/service.jpg', 'original_name' => 'service.jpg',
+            'mime_type' => 'image/jpeg', 'size' => 100,
+        ]);
+        $service = Service::create([
+            'title' => 'Coaching', 'slug' => 'coaching', 'body' => '<p>Body.</p>',
+            'featured_image_id' => $media->id, 'is_visible' => true,
+        ]);
+
+        $this->withHeaders($headers)
+            ->putJson("/api/v1/admin/services/{$service->id}", $this->servicePayload([
+                'title' => 'Coaching Updated',
+                'slug' => 'coaching',
+            ]))
+            ->assertOk()
+            ->assertJsonPath('data.featured_image_id', $media->id);
+
+        $this->assertSame($media->id, $service->fresh()->featured_image_id);
     }
 
     public function test_unauthenticated_admin_service_and_category_access_is_rejected(): void

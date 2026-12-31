@@ -110,6 +110,7 @@ Route::middleware('auth:sanctum')
         Route::get('/services/{service}', [AdminServiceController::class, 'show'])->name('admin.services.show');
         Route::put('/services/{service}', [AdminServiceController::class, 'update'])->name('admin.services.update');
         Route::delete('/services/{service}', [AdminServiceController::class, 'destroy'])->name('admin.services.destroy');
+        Route::post('/services/{service}/visibility', [AdminServiceController::class, 'updateVisibility'])->name('admin.services.visibility');
 
         Route::get('/categories', [AdminCategoryController::class, 'index'])->name('admin.categories.index');
         Route::post('/categories', [AdminCategoryController::class, 'store'])->name('admin.categories.store');
