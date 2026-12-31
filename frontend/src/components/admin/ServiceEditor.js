@@ -7,6 +7,7 @@ import { cn, formatDate } from "@/lib/utils";
 import { slugifyTitle } from "@/lib/admin/pages";
 import { publicServiceHref } from "@/lib/admin/services";
 import CategorySelector from "./CategorySelector";
+import FeaturedImageField from "./FeaturedImageField";
 import ConfirmDialog from "./ConfirmDialog";
 import RichTextEditor from "./RichTextEditor";
 import VisibilityBadge from "./VisibilityBadge";
@@ -23,6 +24,7 @@ function emptyValues() {
     is_visible: true,
     sort_order: "0",
     category_ids: [],
+    featured_image_id: null,
   };
 }
 
@@ -43,11 +45,12 @@ function valuesFromService(service) {
     category_ids: Array.isArray(service.categories)
       ? service.categories.map((category) => category.id)
       : [],
+    featured_image_id: service.featured_image_id ?? null,
   };
 }
 
-function toPayload(values, service) {
-  const payload = {
+function toPayload(values) {
+  return {
     title: values.title.trim(),
     slug: values.slug.trim(),
     excerpt: values.excerpt.trim() || null,
@@ -57,13 +60,8 @@ function toPayload(values, service) {
     is_visible: Boolean(values.is_visible),
     sort_order: Math.max(0, Number.parseInt(values.sort_order, 10) || 0),
     category_ids: values.category_ids,
+    featured_image_id: values.featured_image_id || null,
   };
-
-  if (service?.featured_image_id) {
-    payload.featured_image_id = service.featured_image_id;
-  }
-
-  return payload;
 }
 
 function categoryErrorMessage(errors) {
@@ -195,7 +193,7 @@ export default function ServiceEditor({ service = null, categories = [] }) {
         {
           method: isEdit ? "PUT" : "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(toPayload(values, service)),
+          body: JSON.stringify(toPayload(values)),
         },
       );
       const payload = await readEnvelope(response);
@@ -534,24 +532,13 @@ export default function ServiceEditor({ service = null, categories = [] }) {
               <h2 id="featured-image-heading" className="font-serif text-xl text-navy">
                 Featured image
               </h2>
-              {service?.featured_image?.url ? (
-                <div className="mt-3">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={service.featured_image.url}
-                    alt={service.featured_image.alt_text || "Current featured image"}
-                    className="aspect-[16/10] w-full rounded-[2px] border border-stone object-cover"
-                  />
-                  <p className="mt-2 text-sm leading-relaxed text-muted">
-                    The current image is preserved when you save.
-                  </p>
-                </div>
-              ) : (
-                <p className="mt-2 text-sm leading-relaxed text-muted">No featured image set.</p>
-              )}
-              <p className="mt-2 text-xs leading-relaxed text-muted">
-                Choosing a featured image will be available with Media Management.
-              </p>
+              <FeaturedImageField
+                valueId={values.featured_image_id}
+                initialPreview={service?.featured_image ?? null}
+                onChange={(id) => updateField("featured_image_id", id)}
+                error={fieldErrors.featured_image_id?.[0] ?? null}
+                errorId="service-featured-image-error"
+              />
             </section>
 
             <section aria-labelledby="seo-heading" className="border border-stone bg-white/60 p-6">

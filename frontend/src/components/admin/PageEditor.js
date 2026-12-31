@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { cn, formatDate } from "@/lib/utils";
 import { canArchive, canPublish, slugifyTitle } from "@/lib/admin/pages";
 import ConfirmDialog from "./ConfirmDialog";
+import FeaturedImageField from "./FeaturedImageField";
 import RichTextEditor from "./RichTextEditor";
 import StatusBadge from "./StatusBadge";
 import { useUnsavedChangesGuard } from "./useUnsavedChangesGuard";
@@ -18,6 +19,7 @@ function emptyValues() {
     body: "",
     seo_title: "",
     seo_description: "",
+    featured_image_id: null,
   };
 }
 
@@ -33,6 +35,7 @@ function valuesFromPage(page) {
     body: page.body ?? "",
     seo_title: page.seo_title ?? "",
     seo_description: page.seo_description ?? "",
+    featured_image_id: page.featured_image_id ?? null,
   };
 }
 
@@ -44,6 +47,7 @@ function toPayload(values) {
     body: values.body,
     seo_title: values.seo_title.trim() || null,
     seo_description: values.seo_description.trim() || null,
+    featured_image_id: values.featured_image_id || null,
   };
 }
 
@@ -584,6 +588,21 @@ export default function PageEditor({ page = null, abilities = [] }) {
                   Publishing and archiving pages is available to administrators.
                 </p>
               ) : null}
+            </section>
+
+            <section aria-labelledby="featured-image-heading" className="border border-stone bg-white/60 p-6">
+              <h2 id="featured-image-heading" className="font-serif text-xl text-navy">
+                Featured image
+              </h2>
+              <FeaturedImageField
+                valueId={values.featured_image_id}
+                initialPreview={page?.featured_image ?? null}
+                onChange={(id) => {
+                  updateField("featured_image_id", id);
+                }}
+                error={fieldErrors.featured_image_id?.[0] ?? null}
+                errorId="page-featured-image-error"
+              />
             </section>
 
             {isEdit ? (

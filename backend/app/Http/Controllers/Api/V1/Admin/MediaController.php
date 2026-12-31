@@ -9,6 +9,7 @@ use App\Http\Resources\AdminMediaResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Media;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
@@ -30,14 +31,28 @@ class MediaController extends Controller
     {
         Gate::authorize('viewAny', Media::class);
 
-        $perPage = isset($request->validated()['per_page'])
-            ? min((int) $request->validated('per_page'), self::MAX_PER_PAGE)
+        $filters = $request->validated();
+        $perPage = isset($filters['per_page'])
+            ? min((int) $filters['per_page'], self::MAX_PER_PAGE)
             : self::DEFAULT_PER_PAGE;
 
         $media = Media::query()
             ->withCount(['pages', 'posts', 'services'])
-            ->orderByDesc('created_at')
-            ->orderByDesc('id')
+            ->when($filters['search'] ?? null, function (Builder $query, string $search): Builder {
+                $term = '%'.addcslashes($search, '%_\\').'%';
+
+                return $query->where('original_name', 'like', $term);
+            })
+            ->when($filters['mime_type'] ?? null, fn (Builder $query, string $mimeType): Builder => $query->where('mime_type', $mimeType))
+            ->when($filters['sort'] ?? null, function (Builder $query, string $sort): Builder {
+                return match ($sort) {
+                    'oldest' => $query->orderBy('created_at')->orderBy('id'),
+                    'name' => $query->orderBy('original_name')->orderBy('id'),
+                    'largest' => $query->orderByDesc('size')->orderByDesc('id'),
+                    'smallest' => $query->orderBy('size')->orderBy('id'),
+                    default => $query->orderByDesc('created_at')->orderByDesc('id'),
+                };
+            }, fn (Builder $query): Builder => $query->orderByDesc('created_at')->orderByDesc('id'))
             ->paginate($perPage);
 
         return ApiResponse::success(AdminMediaResource::collection($media->items()), meta: [

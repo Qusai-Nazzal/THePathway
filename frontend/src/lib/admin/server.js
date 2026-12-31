@@ -1,5 +1,5 @@
 import { revalidatePath } from "next/cache";
-import { getAuthToken, isSameOriginRequest, laravelRequest } from "@/lib/auth/server";
+import { getAuthToken, getServerApiBaseUrl, isSameOriginRequest, laravelRequest } from "@/lib/auth/server";
 
 // Server-only module: proxies Pages CMS calls to Laravel using the HttpOnly
 // auth cookie. The Sanctum token never reaches browser JavaScript.
@@ -136,6 +136,48 @@ export function originForbidden() {
 
 export function parseJsonBody(request) {
   return request.json().catch(() => null);
+}
+
+/**
+ * Forward a multipart form (media upload) to Laravel. The browser can never
+ * set the Authorization header, so the HttpOnly cookie token is attached
+ * here, server-side. Content-Type (with boundary) is left to fetch.
+ */
+export async function proxyFormRequest(request, { path, formData }) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 60000);
+
+  try {
+    const response = await fetch(`${getServerApiBaseUrl()}${path}`, {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${await getAuthToken()}`,
+      },
+      body: formData,
+      signal: controller.signal,
+      cache: "no-store",
+    });
+
+    let payload = null;
+    try {
+      payload = await response.json();
+    } catch {
+      payload = null;
+    }
+
+    return Response.json(
+      payload ?? { success: false, message: "Unexpected response from the Pathway service.", errors: {} },
+      { status: response.status },
+    );
+  } catch {
+    return Response.json(
+      { success: false, message: "The Pathway service is unavailable. Please try again shortly.", errors: {} },
+      { status: 502 },
+    );
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 export function isPositiveIntegerId(value) {

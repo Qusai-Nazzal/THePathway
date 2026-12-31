@@ -206,6 +206,58 @@ class MediaLibraryApiTest extends TestCase
         Storage::disk('public')->assertMissing('media/removable.jpg');
     }
 
+    public function test_media_listing_searches_filters_by_type_sorts_and_paginates(): void
+    {
+        $editor = $this->createUser();
+        $headers = $this->bearerHeaders($editor);
+
+        $this->createMediaRecord([
+            'path' => 'media/alpha.jpg', 'original_name' => 'alpha-photo.jpg',
+            'mime_type' => 'image/jpeg', 'size' => 300,
+        ]);
+        $this->createMediaRecord([
+            'path' => 'media/beta.png', 'original_name' => 'beta-graphic.png',
+            'mime_type' => 'image/png', 'size' => 100,
+        ]);
+        $this->createMediaRecord([
+            'path' => 'media/gamma.jpg', 'original_name' => 'gamma-photo.jpg',
+            'mime_type' => 'image/jpeg', 'size' => 200,
+        ]);
+
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/admin/media?search=photo')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 2);
+
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/admin/media?mime_type=image/png')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.original_name', 'beta-graphic.png');
+
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/admin/media?sort=name')
+            ->assertOk()
+            ->assertJsonPath('data.0.original_name', 'alpha-photo.jpg')
+            ->assertJsonPath('data.2.original_name', 'gamma-photo.jpg');
+
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/admin/media?sort=largest')
+            ->assertOk()
+            ->assertJsonPath('data.0.original_name', 'alpha-photo.jpg');
+
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/admin/media?per_page=2&page=2')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 3)
+            ->assertJsonPath('meta.last_page', 2)
+            ->assertJsonCount(1, 'data');
+
+        $this->withHeaders($headers)
+            ->getJson('/api/v1/admin/media?mime_type=text/plain')
+            ->assertStatus(422);
+    }
+
     public function test_media_endpoints_require_authentication(): void
     {
         $this->getJson('/api/v1/admin/media')->assertStatus(401);

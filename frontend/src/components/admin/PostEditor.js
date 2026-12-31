@@ -8,6 +8,7 @@ import { canArchive, canPublish, slugifyTitle } from "@/lib/admin/pages";
 import { publicPostHref } from "@/lib/admin/posts";
 import ConfirmDialog from "./ConfirmDialog";
 import CategorySelector from "./CategorySelector";
+import FeaturedImageField from "./FeaturedImageField";
 import RichTextEditor from "./RichTextEditor";
 import StatusBadge from "./StatusBadge";
 import { useUnsavedChangesGuard } from "./useUnsavedChangesGuard";
@@ -21,6 +22,7 @@ function emptyValues() {
     seo_title: "",
     seo_description: "",
     category_ids: [],
+    featured_image_id: null,
   };
 }
 
@@ -39,11 +41,12 @@ function valuesFromPost(post) {
     category_ids: Array.isArray(post.categories)
       ? post.categories.map((category) => category.id)
       : [],
+    featured_image_id: post.featured_image_id ?? null,
   };
 }
 
-function toPayload(values, post) {
-  const payload = {
+function toPayload(values) {
+  return {
     title: values.title.trim(),
     slug: values.slug.trim(),
     excerpt: values.excerpt.trim() || null,
@@ -51,15 +54,8 @@ function toPayload(values, post) {
     seo_title: values.seo_title.trim() || null,
     seo_description: values.seo_description.trim() || null,
     category_ids: values.category_ids,
+    featured_image_id: values.featured_image_id || null,
   };
-
-  // Preserve any existing featured image. Selection arrives with the Media
-  // module (later phase); we never invent or drop a reference here.
-  if (post?.featured_image_id) {
-    payload.featured_image_id = post.featured_image_id;
-  }
-
-  return payload;
 }
 
 function categoryErrorMessage(errors) {
@@ -171,7 +167,7 @@ export default function PostEditor({ post = null, categories = [], abilities = [
     const response = await fetch(isEdit ? `/api/admin/posts/${post.id}` : "/api/admin/posts", {
       method: isEdit ? "PUT" : "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(toPayload(values, post)),
+      body: JSON.stringify(toPayload(values)),
     });
     const payload = await readEnvelope(response);
 
@@ -592,26 +588,13 @@ export default function PostEditor({ post = null, categories = [], abilities = [
               <h2 id="featured-image-heading" className="font-serif text-xl text-navy">
                 Featured image
               </h2>
-              {post?.featured_image?.url ? (
-                <div className="mt-3">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={post.featured_image.url}
-                    alt={post.featured_image.alt_text || "Current featured image"}
-                    className="aspect-[16/10] w-full rounded-[2px] border border-stone object-cover"
-                  />
-                  <p className="mt-2 text-sm leading-relaxed text-muted">
-                    {post.featured_image.original_name || "Current featured image"} is preserved when you save.
-                  </p>
-                </div>
-              ) : (
-                <p className="mt-2 text-sm leading-relaxed text-muted">
-                  No featured image set.
-                </p>
-              )}
-              <p className="mt-2 text-xs leading-relaxed text-muted">
-                Choosing a featured image will be available with Media Management.
-              </p>
+              <FeaturedImageField
+                valueId={values.featured_image_id}
+                initialPreview={post?.featured_image ?? null}
+                onChange={(id) => updateField("featured_image_id", id)}
+                error={fieldErrors.featured_image_id?.[0] ?? null}
+                errorId="post-featured-image-error"
+              />
             </section>
 
             <section aria-labelledby="seo-heading" className="border border-stone bg-white/60 p-6">
