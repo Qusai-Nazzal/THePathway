@@ -316,6 +316,51 @@ sanitized against the same allow-list used by the public website.
 JSON), rewrite, improve, expand, summarize, and SEO metadata. Generated
 content must always be reviewed by an administrator before use.
 
+## Demo data (optional)
+
+For local demonstration or evaluation, seed realistic sample content:
+
+```powershell
+cd backend
+php artisan db:seed --class=DemoSeeder
+```
+
+This creates (idempotently — safe to re-run):
+
+- **Admin:** `admin@pathway.demo` / `demo-admin-password`
+- **Editor:** `editor@pathway.demo` / `demo-editor-password`
+
+Override them locally with `DEMO_ADMIN_EMAIL`, `DEMO_ADMIN_PASSWORD`,
+`DEMO_EDITOR_EMAIL`, `DEMO_EDITOR_PASSWORD` (and matching `*_NAME` variables)
+in `backend/.env`. The seeder refuses to run outside `local`/`testing`/`demo`
+environments, never overwrites an existing account's password, and is **not**
+run by the default `DatabaseSeeder`. Seeded content includes published/draft
+pages, posts with categories and featured images, services, navigation,
+settings and sample inquiries in each inbox status. These credentials are
+demo-only — change or remove them before any real deployment.
+
+## Troubleshooting
+
+- **Backend returns 500 / "APP_KEY" errors:** copy `backend/.env.example` to
+  `backend/.env` and run `php artisan key:generate`.
+- **Frontend shows fallback navigation/footer:** the API is unreachable —
+  confirm the backend is running on port 8000 and
+  `NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1` in `frontend/.env.local`,
+  then restart `npm run dev`.
+- **Public images 404:** run `php artisan storage:link` so
+  `backend/public/storage` points at uploaded files.
+- **Database connection refused:** start MySQL and confirm the `DB_*` values
+  in `backend/.env`, then `php artisan migrate`.
+- **Lint reports plugin peer-dependency warnings:** known harmless upstream
+  mismatch between ESLint 10 and `eslint-config-next` (see Prerequisites);
+  `npm run lint` itself passes.
+
+## Documentation
+
+Full technical documentation lives in [`docs/`](docs/README.md): project
+overview, architecture (with diagram), database design/ERD, API reference,
+AI assistant, security, testing, and known limitations.
+
 ## Verification
 
 ```powershell
