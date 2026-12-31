@@ -11,11 +11,13 @@ use App\Http\Responses\ApiResponse;
 use App\Models\NavigationItem;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Gate;
 
 class NavigationItemController extends Controller
 {
     public function index(ListNavigationItemsRequest $request): JsonResponse
     {
+        Gate::authorize('navigation.manage');
         $items = NavigationItem::query()
             ->when($request->validated('location'), fn (Builder $query, string $location): Builder => $query->where('location', $location))
             ->orderBy('sort_order')
@@ -27,6 +29,8 @@ class NavigationItemController extends Controller
 
     public function store(StoreNavigationItemRequest $request): JsonResponse
     {
+        Gate::authorize('navigation.manage');
+
         $item = NavigationItem::create($request->validated());
 
         return ApiResponse::success(new NavigationItemResource($item->fresh()), 'Navigation item created successfully.', 201);
@@ -34,6 +38,8 @@ class NavigationItemController extends Controller
 
     public function update(UpdateNavigationItemRequest $request, NavigationItem $navigationItem): JsonResponse
     {
+        Gate::authorize('navigation.manage');
+
         $navigationItem->update($request->validated());
 
         return ApiResponse::success(new NavigationItemResource($navigationItem->fresh()), 'Navigation item updated successfully.');
@@ -41,6 +47,8 @@ class NavigationItemController extends Controller
 
     public function destroy(NavigationItem $navigationItem): JsonResponse
     {
+        Gate::authorize('navigation.manage');
+
         $navigationItem->delete();
 
         return ApiResponse::success([], 'Navigation item deleted successfully.');

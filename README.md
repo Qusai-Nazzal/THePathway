@@ -17,14 +17,16 @@ dashboard lets the Pathway team manage that content.
 **CMS dashboard** (sign-in required; roles: Administrator and Editor)
 
 - Overview with real content statistics and recently updated content
-- Pages management — create/edit drafts, publish/archive (Admin), delete
-- Posts (Insights articles) management with category assignment
-- Categories management (deleting a category never deletes articles)
+- Pages, Posts (with categories) and Services management
+- Media library with featured-image picker in every content editor
+- Inquiry inbox with status workflow and private internal notes
+- Website Settings and Navigation management (administrators only)
+- User management with administrator/editor roles (administrators only)
 - Role-aware navigation; Laravel Gates remain the authorization authority
 
-**Planned (not yet implemented):** Services, Media library, Inquiries,
-Website Settings, and User Management dashboard screens. Their backend APIs
-already exist; the dashboard UI arrives in later phases.
+All planned CMS modules are implemented. The dashboard is feature-complete
+for the current product scope; future work (for example an AI assistant) is
+not part of this codebase yet.
 
 ## Project status
 
@@ -37,7 +39,12 @@ already exist; the dashboard UI arrives in later phases.
 | 4.2 | Dashboard overview with real CMS statistics | Done |
 | 4.3 | Pages management | Done |
 | 4.4 | Posts & Categories management | Done |
-| 4.5+ | Services, Media, Inquiries, Settings, Users dashboards | Planned |
+| 4.5 | Services management | Done |
+| 4.6 | Media library & featured-image integration | Done |
+| 4.7 | Inquiries management | Done |
+| 4.8 | Website Settings & Navigation management | Done |
+| 4.9 | User management | Done |
+| 4.10 | CMS integration & quality audit | Done |
 
 This is a working codebase under active development, not a production release.
 There is no licence file in the repository yet; a licence should be chosen by

@@ -29,6 +29,11 @@ class PageController extends Controller
             : self::DEFAULT_PER_PAGE;
 
         $pages = Page::query()
+            ->select([
+                'id', 'title', 'slug', 'excerpt', 'featured_image_id', 'created_by',
+                'seo_title', 'seo_description', 'status', 'published_at',
+                'created_at', 'updated_at',
+            ])
             ->with(['creator', 'featuredImage'])
             ->when($filters['status'] ?? null, fn (Builder $query, string $status): Builder => $query->where('status', $status))
             ->when($filters['search'] ?? null, function (Builder $query, string $search): Builder {

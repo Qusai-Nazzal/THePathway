@@ -30,7 +30,11 @@ class PublicPostController extends Controller
                 'categories',
                 fn (Builder $categoryQuery): Builder => $categoryQuery->where('slug', $category)
             ))
-            ->when($filters['search'] ?? null, fn (Builder $query, string $search): Builder => $query->where('title', 'like', "%{$search}%"))
+            ->when($filters['search'] ?? null, function (Builder $query, string $search): Builder {
+                $term = '%'.addcslashes($search, '%_\\').'%';
+
+                return $query->where('title', 'like', $term);
+            })
             ->orderByDesc('published_at')
             ->orderByDesc('id')
             ->paginate($perPage);

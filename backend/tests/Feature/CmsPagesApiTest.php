@@ -209,6 +209,7 @@ class CmsPagesApiTest extends TestCase
             ->getJson('/api/v1/admin/pages?status=draft')
             ->assertOk()
             ->assertJsonPath('data.0.slug', 'draft')
+            ->assertJsonPath('data.0.body', null)
             ->assertJsonPath('meta.total', 1);
 
         $this->withHeaders($headers)
